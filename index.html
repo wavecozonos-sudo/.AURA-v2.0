@@ -1,0 +1,1933 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURA v2.0 | Creative Intelligence Assessment</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Canvas Confetti CDN for Results Celebration -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        cyber: {
+                            bg: '#030712',
+                            card: 'rgba(15, 23, 42, 0.75)',
+                            cyan: '#06B6D4',
+                            violet: '#8B5CF6',
+                            rose: '#F43F5E',
+                            emerald: '#10B981',
+                            amber: '#F59E0B'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['"Kanit"', 'sans-serif'],
+                        mono: ['"Space Grotesk"', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #030712;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(6, 182, 212, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(139, 92, 246, 0.15) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: #F8FAFC;
+            font-family: 'Kanit', sans-serif;
+            min-height: 100vh;
+        }
+
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 1.25rem;
+        }
+
+        .cyber-panel {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 1.5rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .cyber-panel:hover {
+            border-color: rgba(6, 182, 212, 0.3);
+            box-shadow: 0 10px 30px rgba(6, 182, 212, 0.2);
+            transform: translateY(-3px);
+        }
+
+        .neon-text-cyan {
+            text-shadow: 0 0 10px rgba(6, 182, 212, 0.6);
+        }
+
+        .btn-cyber {
+            background: linear-gradient(135deg, #06B6D4 0%, #8B5CF6 100%);
+            color: #FFFFFF;
+            font-weight: 600;
+            transition: all 0.25s ease;
+        }
+
+        .btn-cyber:hover {
+            opacity: 0.95;
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
+        }
+
+        .author-badge {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(6, 182, 212, 0.25));
+            border: 1px solid rgba(6, 182, 212, 0.5);
+            box-shadow: 0 0 12px rgba(6, 182, 212, 0.3);
+        }
+
+        @keyframes bentoPop {
+            0% { opacity: 0; transform: translateY(30px) scale(0.96); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .animate-bento {
+            animation: bentoPop 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+        }
+
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+        .delay-4 { animation-delay: 0.4s; }
+
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: #030712; }
+        ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #06B6D4; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <!-- Header -->
+    <header class="max-w-7xl mx-auto flex justify-between items-center mb-8 pb-4 border-b border-slate-800">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="app.navigate('landing')">
+            <div class="relative w-10 h-10 rounded-2xl bg-gradient-to-tr from-cyber-cyan to-cyber-violet p-[2px]">
+                <div class="w-full h-full bg-cyber-bg rounded-[14px] flex items-center justify-center">
+                    <i data-lucide="cpu" class="w-5 h-5 text-cyber-cyan"></i>
+                </div>
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xl font-black font-mono tracking-wider text-white">AURA</span>
+                    <span class="text-[9px] px-1.5 py-0.5 rounded bg-cyber-cyan/20 text-cyber-cyan font-mono border border-cyber-cyan/30">v2.0</span>
+                </div>
+                <p id="ui-subtitle" class="text-[11px] text-slate-400 -mt-1">ระบบวิเคราะห์กระบวนการคิดสร้างสรรค์</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <button id="btn-lang-toggle" onclick="app.toggleLanguage()" class="px-3.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-cyber-cyan text-xs text-cyber-cyan font-mono transition-all font-bold flex items-center gap-1.5">
+                🌐 <span id="lang-btn-text">TH</span>
+            </button>
+
+            <div id="nav-user-panel" class="hidden flex items-center gap-4">
+                <div class="text-right">
+                    <span id="nav-user-name" class="block text-xs font-bold text-slate-200">User</span>
+                    <span id="ui-nav-role" class="text-[9px] font-mono text-cyber-violet uppercase tracking-widest">RESEARCHER</span>
+                </div>
+                <button onclick="app.logout()" title="Logout" class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-cyber-rose text-slate-400 hover:text-cyber-rose transition-all">
+                    <i data-lucide="power" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto">
+
+        <!-- 1. AUTH VIEW -->
+        <div id="view-auth" class="max-w-md mx-auto my-12">
+            <div class="cyber-panel p-8 relative overflow-hidden">
+                <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-cyber-violet/20 rounded-full blur-3xl"></div>
+                
+                <div class="text-center mb-8">
+                    <div class="inline-flex p-3 rounded-2xl bg-slate-900 border border-slate-800 text-cyber-cyan mb-3">
+                        <i data-lucide="shield-check" class="w-6 h-6"></i>
+                    </div>
+                    <h2 id="ui-auth-title" class="text-2xl font-bold text-white tracking-wide">เข้าสู่ระบบทดสอบ</h2>
+                    <p id="ui-auth-sub" class="text-xs text-slate-400 mt-1">กรอกข้อมูลเพื่อเริ่มต้นการประเมิน</p>
+                </div>
+
+                <form onsubmit="app.handleAuth(event)" class="space-y-4">
+                    <div>
+                        <label id="ui-lbl-user" class="block text-xs text-slate-400 mb-1.5 font-medium">ชื่อผู้ใช้งาน</label>
+                        <input type="text" id="input-username" required class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-cyber-cyan transition-all" placeholder="Username">
+                    </div>
+                    <div>
+                        <label id="ui-lbl-pass" class="block text-xs text-slate-400 mb-1.5 font-medium">รหัสผ่าน</label>
+                        <input type="password" id="input-password" required class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-cyber-cyan transition-all" placeholder="Password">
+                    </div>
+                    <button type="submit" id="btn-auth-submit" class="w-full py-3.5 rounded-xl btn-cyber text-xs font-bold tracking-wider mt-2">
+                        เข้าสู่ระบบ
+                    </button>
+                </form>
+
+                <div class="mt-6 pt-4 border-t border-slate-800/80 text-center">
+                    <button type="button" onclick="app.toggleAuthMode()" id="btn-auth-toggle" class="text-xs text-cyber-cyan hover:underline">
+                        ยังไม่มีบัญชีผู้ใช้? คลิกสมัครสมาชิกที่นี่
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. LANDING VIEW -->
+        <div id="view-landing" class="hidden my-8 text-center max-w-3xl mx-auto space-y-6">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900 border border-cyber-cyan/30 text-cyber-cyan text-xs">
+                <span class="w-2 h-2 rounded-full bg-cyber-cyan animate-pulse"></span> <span id="ui-badge-ready">ระบบพร้อมประเมินผลสมองเชิงสร้างสรรค์</span>
+            </div>
+            
+            <h1 class="text-3xl md:text-5xl font-black text-white leading-tight tracking-tight">
+                <span id="ui-hero-t1">วัดระดับความฉลาด</span> <br>
+                <span id="ui-hero-t2" class="bg-clip-text text-transparent bg-gradient-to-r from-cyber-cyan via-cyber-violet to-cyber-rose neon-text-cyan">
+                    เชิงสร้างสรรค์และการแก้ปัญหา
+                </span>
+            </h1>
+
+            <p id="ui-hero-desc" class="text-slate-400 text-sm md:text-base leading-relaxed font-light">
+                ระบบประเมินความคิดสร้างสรรค์ยุคใหม่ วิเคราะห์ผ่านกรอบทฤษฎีสากลพร้อมวิเคราะห์บุคลิกภาพทางสมอง MBTI แบบเรียลไทม์
+            </p>
+
+            <div class="pt-4 flex flex-col sm:flex-row justify-center gap-4">
+                <button onclick="app.startAssessment()" class="px-8 py-4 rounded-2xl btn-cyber text-sm font-bold tracking-wider flex items-center justify-center gap-3">
+                    <i data-lucide="play-circle" class="w-5 h-5"></i> <span id="ui-btn-start">เริ่มทำแบบทดสอบ</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Toast: แจ้งเตือนเมื่อผู้ใช้พยายามกดปุ่ม/สัญลักษณ์ย้อนกลับของเบราว์เซอร์ระหว่างทำแบบทดสอบ -->
+        <div id="quiz-back-toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-4 py-3 rounded-xl bg-cyber-rose/95 border border-cyber-rose text-white text-xs font-bold shadow-lg shadow-cyber-rose/30 flex items-center gap-2">
+            <i data-lucide="shield-alert" class="w-4 h-4 flex-shrink-0"></i>
+            <span>ไม่สามารถย้อนกลับได้ระหว่างทำแบบทดสอบ</span>
+        </div>
+
+        <!-- 3. QUIZ VIEW -->
+        <div id="view-quiz" class="hidden max-w-3xl mx-auto space-y-6">
+            <div class="cyber-panel p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                    <div id="quiz-author-badge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl author-badge mb-2">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-cyber-amber animate-spin"></i>
+                        <span id="quiz-author-name" class="text-xs md:text-sm font-bold text-white tracking-wide">Author Name</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="quiz-theory-tag" class="text-[11px] font-mono px-2.5 py-0.5 rounded bg-slate-800 text-slate-300">Framework</span>
+                        <span id="quiz-dim-tag" class="text-[11px] font-mono px-2.5 py-0.5 rounded bg-cyber-cyan/20 text-cyber-cyan border border-cyber-cyan/30">Dimension</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3 self-end sm:self-auto">
+                    <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-xl text-xs font-mono text-slate-300">
+                        <i data-lucide="timer" class="w-3.5 h-3.5 text-cyber-cyan"></i>
+                        <span>เวลารวมที่เหลือ:</span>
+                        <span id="quiz-total-timer-text" class="text-cyber-cyan font-bold">01:00</span>
+                    </div>
+
+                    <div id="quiz-timer-badge" class="flex items-center gap-1.5 bg-cyber-amber/10 border border-cyber-amber/30 text-cyber-amber px-3 py-1.5 rounded-xl text-xs font-mono font-bold">
+                        <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                        <span id="quiz-timer-text">15</span>s
+                    </div>
+
+                    <div class="relative w-12 h-12 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-full h-full transform -rotate-90">
+                            <circle cx="24" cy="24" r="18" stroke="currentColor" stroke-width="3" class="text-slate-800" fill="transparent" />
+                            <circle id="progress-circle" cx="24" cy="24" r="18" stroke="currentColor" stroke-width="3" class="text-cyber-cyan transition-all duration-500" stroke-dasharray="113" stroke-dashoffset="100" stroke-linecap="round" fill="transparent" />
+                        </svg>
+                        <span id="progress-text" class="absolute text-[10px] font-mono font-bold text-white">1/4</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="w-full bg-slate-900 rounded-full h-1.5 overflow-hidden border border-slate-800">
+                <div id="timer-bar" class="bg-gradient-to-r from-cyber-cyan to-cyber-violet h-full w-full transition-all duration-1000 ease-linear"></div>
+            </div>
+
+            <div class="cyber-panel p-8 space-y-6">
+                <h2 id="quiz-question-title" class="text-base md:text-lg font-semibold text-white leading-relaxed">Question...</h2>
+                <div id="quiz-options-grid" class="space-y-3"></div>
+
+                <div class="flex justify-end items-center pt-4 border-t border-slate-800">
+                    <button type="button" onclick="app.nextQuestion()" id="btn-quiz-next" class="px-6 py-2.5 rounded-xl btn-cyber text-xs uppercase tracking-wider flex items-center gap-2">
+                        <span id="ui-btn-next">ข้อถัดไป →</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TIMEOUT MODAL (ทำไม่ทัน ให้เลือกทำใหม่ หรือ ดูสรุปผล) -->
+        <div id="modal-timeout" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-cyber-bg/80 backdrop-blur-md p-4">
+            <div class="cyber-panel max-w-md w-full p-6 text-center space-y-4 border border-cyber-amber/50">
+                <div class="inline-flex p-3 rounded-2xl bg-cyber-amber/10 text-cyber-amber mb-2">
+                    <i data-lucide="alert-triangle" class="w-8 h-8"></i>
+                </div>
+                <h3 class="text-lg font-bold text-white">หมดเวลาสำหรับข้อนี้!</h3>
+                <p class="text-xs text-slate-400">คุณทำเวลาในข้อนี้ไม่ทัน คุณต้องการทำข้อนี้ใหม่อีกครั้ง หรือต้องการดูสรุปผลคะแนนเลย?</p>
+                <div class="grid grid-cols-2 gap-3 pt-2">
+                    <button type="button" onclick="app.timeoutRetry()" class="py-3 rounded-xl bg-slate-900 border border-slate-800 hover:border-cyber-cyan text-xs font-bold text-slate-200">
+                        🔄 ทำข้อนี้ใหม่
+                    </button>
+                    <button type="button" onclick="app.timeoutShowSummary()" class="py-3 rounded-xl btn-cyber text-xs font-bold">
+                        📊 ดูสรุปผลเลย
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. RESULT DASHBOARD -->
+        <div id="view-result" class="hidden space-y-6">
+            <div id="pdf-report-area" class="space-y-6 p-2 rounded-2xl">
+                <div class="cyber-panel p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-l-4 border-l-cyber-cyan animate-bento">
+                    <div>
+                        <span id="ui-res-subtitle" class="text-[11px] font-mono text-cyber-cyan uppercase tracking-widest">รายงานสรุปผลการวิเคราะห์</span>
+                        <h2 id="ui-res-title" class="text-xl md:text-2xl font-bold text-white">ผลประเมินสติปัญญาเชิงสร้างสรรค์</h2>
+                        <div class="flex items-center gap-4 text-xs text-slate-400 mt-1">
+                            <p><span id="ui-res-userlbl">ผู้เข้ารับการทดสอบ:</span> <span id="res-user-display" class="text-slate-200 font-semibold">User</span></p>
+                            <p class="border-l border-slate-800 pl-4 font-mono text-cyber-violet">⏱️ เวลารวมที่ใช้: <span id="res-total-time-display" class="font-bold text-white">00:00</span></p>
+                        </div>
+                    </div>
+                    <div class="bg-slate-950/80 px-5 py-3 rounded-2xl border border-slate-800 text-right">
+                        <span id="ui-res-scorelbl" class="text-[10px] text-slate-400 block font-mono">คะแนนรวมความสร้างสรรค์</span>
+                        <span id="res-score-badge" class="text-2xl font-black text-cyber-cyan font-mono">0 / 20</span>
+                    </div>
+                </div>
+
+                <div class="bento-grid">
+                    <div class="col-span-12 lg:col-span-7 cyber-panel p-6 flex flex-col justify-between animate-bento delay-1">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 id="ui-chart-title" class="text-sm font-bold text-white flex items-center gap-2">
+                                <i data-lucide="radar" class="w-4 h-4 text-cyber-cyan"></i> มิติความคิดเทียบกับค่าเฉลี่ยสถิติส่วนรวม
+                            </h3>
+                            <span id="ui-chart-tag" class="text-[10px] px-2 py-0.5 rounded bg-cyber-cyan/10 text-cyber-cyan font-mono">Real-time</span>
+                        </div>
+                        <div class="min-h-[300px] relative flex items-center justify-center">
+                            <canvas id="benchmarkChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="col-span-12 lg:col-span-5 cyber-panel p-6 space-y-4 animate-bento delay-2">
+                        <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                            <h3 id="ui-mbti-title" class="text-sm font-bold text-white flex items-center gap-2">
+                                <i data-lucide="cpu" class="w-4 h-4 text-cyber-violet"></i> สไตล์ความคิด MBTI
+                            </h3>
+                            <span id="res-mbti-tag" class="text-xs font-mono font-bold text-cyber-violet bg-cyber-violet/10 px-2.5 py-1 rounded border border-cyber-violet/30">ENTP</span>
+                        </div>
+                        
+                        <div id="mbti-detail-boxes" class="space-y-3">
+                            <div class="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800/80">
+                                <span id="ui-lbl-traits" class="text-[11px] font-bold text-cyber-emerald block mb-1">👤 ลักษณะนิสัยโดดเด่น</span>
+                                <p id="res-mbti-traits" class="text-xs text-slate-300 leading-relaxed">...</p>
+                            </div>
+
+                            <div class="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800/80">
+                                <span id="ui-lbl-power" class="text-[11px] font-bold text-cyber-cyan block mb-1">⚡ จุดแข็งทางปัญญาหลัก</span>
+                                <p id="res-mbti-power" class="text-xs text-slate-300 leading-relaxed">...</p>
+                            </div>
+
+                            <div class="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800/80">
+                                <span id="ui-lbl-blind" class="text-[11px] font-bold text-cyber-rose block mb-1">⚠️ จุดปิดบอดที่ต้องระวัง</span>
+                                <p id="res-mbti-blind" class="text-xs text-slate-300 leading-relaxed">...</p>
+                            </div>
+                        </div>
+
+                        <!-- แสดงแทนกล่อง MBTI Feedback เมื่อผู้ใช้ทำแบบทดสอบไม่ทันเวลา -->
+                        <div id="mbti-timeout-notice" class="hidden bg-cyber-amber/10 border border-cyber-amber/30 p-4 rounded-xl">
+                            <p class="text-xs text-cyber-amber leading-relaxed font-medium">กรุณาทำแบบทดสอบให้ครบและทันเวลาด้วยครับ</p>
+                        </div>
+                    </div>
+
+                    <div class="col-span-12 cyber-panel p-6 space-y-4 animate-bento delay-3">
+                        <h3 id="ui-hats-title" class="text-sm font-bold text-white flex items-center gap-2">
+                            <i data-lucide="layers" class="w-4 h-4 text-cyber-emerald"></i> การประเมินสมดุลหมวกความคิด 6 ใบ
+                        </h3>
+                        <div class="grid grid-cols-2 md:grid-cols-6 gap-3" id="hats-matrix-container"></div>
+                    </div>
+
+                    <div id="results-sandbox-section" class="col-span-12 cyber-panel p-6 space-y-4 animate-bento delay-4">
+                        <div class="flex justify-between items-center">
+                            <h3 id="ui-sandbox-title" class="text-sm font-bold text-white flex items-center gap-2">
+                                <i data-lucide="gamepad-2" class="w-4 h-4 text-cyber-rose"></i> มินิเกมฝึกสมองโต้ตอบจริง (Interactive Mini-Game)
+                            </h3>
+                            <span id="ui-sandbox-sub" class="text-[11px] text-slate-400">เลือกโจทย์เพื่อเริ่มเล่น</span>
+                        </div>
+                        
+                        <div class="bg-slate-950/80 p-5 rounded-2xl border border-slate-800 space-y-4">
+                            <div class="flex flex-wrap gap-2" id="sandbox-btn-group"></div>
+                            
+                            <div id="sandbox-game-box" class="hidden p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-3">
+                                <div class="flex justify-between items-center">
+                                    <span id="game-title" class="text-xs font-bold text-cyber-cyan">Game Title</span>
+                                    <button type="button" onclick="app.toggleGameHint()" class="text-[11px] text-cyber-amber hover:underline flex items-center gap-1 font-bold">
+                                        <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i> ขอคำใบ้
+                                    </button>
+                                </div>
+
+                                <div id="game-hint-box" class="hidden p-2.5 rounded-lg bg-cyber-amber/10 border border-cyber-amber/30 text-xs text-cyber-amber">
+                                    💡 <span id="game-hint-text">...</span>
+                                </div>
+
+                                <p id="game-desc" class="text-xs text-slate-200 leading-relaxed">Game prompt description...</p>
+                                
+                                <div class="flex gap-2">
+                                    <input type="text" id="game-user-input" class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyber-cyan" placeholder="พิมพ์ไอเดียหรือคำตอบของคุณที่นี่...">
+                                    <button type="button" onclick="app.submitMiniGameAnswer()" class="px-4 py-2 rounded-xl btn-cyber text-xs font-bold">ส่งคำตอบ</button>
+                                </div>
+
+                                <div id="game-feedback" class="hidden text-xs font-medium p-3 rounded-lg"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- แสดงแทนส่วนมินิเกม/Feedback เมื่อผู้ใช้ทำเวลาไม่ทัน -->
+                    <div id="results-timeout-notice" class="hidden col-span-12 cyber-panel p-6 border border-cyber-amber/40 animate-bento delay-4">
+                        <div class="flex items-center gap-3 text-cyber-amber">
+                            <i data-lucide="alert-triangle" class="w-5 h-5 flex-shrink-0"></i>
+                            <p class="text-xs leading-relaxed">
+                                ไม่แสดงส่วนมินิเกมฝึกสมองโต้ตอบและ Feedback ในหน้าสรุปผลนี้ เนื่องจากคุณเลือกดูสรุปผลก่อนที่จะทำแบบทดสอบครบตามเวลาที่กำหนด
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center pt-4 flex justify-center gap-3">
+                <button type="button" onclick="app.startAssessment()" class="px-8 py-3.5 rounded-xl btn-cyber text-xs font-bold tracking-widest inline-flex items-center gap-2">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i> <span id="ui-btn-retry">ทำแบบทดสอบอีกครั้ง</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 5. ADMIN VIEW -->
+        <div id="view-admin" class="hidden space-y-6">
+            <div class="cyber-panel p-6 flex justify-between items-center border-l-4 border-l-cyber-cyan">
+                <div>
+                    <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i data-lucide="database" class="w-5 h-5 text-cyber-cyan"></i> <span id="ui-adm-title">ระบบผู้ดูแลและจัดการชุดคำถาม & มินิเกม</span>
+                    </h2>
+                    <p id="ui-adm-sub" class="text-xs text-slate-400 mt-1">จัดการคลังข้อสอบ เพิ่ม/ลบมินิเกม และดูผลการประเมินของผู้ใช้งานทั้งหมด</p>
+                </div>
+            </div>
+
+            <div class="cyber-panel p-4 flex flex-wrap items-center gap-3 border-l-4 border-l-cyber-amber">
+                <div class="flex items-center gap-2 text-xs text-cyber-amber font-bold whitespace-nowrap">
+                    <i data-lucide="timer" class="w-4 h-4"></i> ตั้งเวลารวมของแบบทดสอบ (วินาที)
+                </div>
+                <input type="number" id="adm-total-time" min="10" max="3600" value="60" class="w-28 bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-cyber-amber">
+                <button type="button" onclick="app.saveTotalTimeSetting()" class="px-4 py-1.5 rounded-lg btn-cyber text-xs font-bold">บันทึกเวลารวม</button>
+                <span id="adm-total-time-saved-msg" class="hidden text-[11px] text-cyber-emerald font-bold">✓ บันทึกเรียบร้อยแล้ว</span>
+                <span class="text-[11px] text-slate-500">เวลารวมนี้จะเริ่มนับถอยหลังทันทีที่ผู้ใช้กด "เริ่มทำแบบทดสอบ"</span>
+            </div>
+
+            <div class="flex border-b border-slate-800 gap-4">
+                <button type="button" onclick="app.switchAdminTab('questions')" id="adm-tab-q" class="pb-2 text-xs font-bold text-cyber-cyan border-b-2 border-cyber-cyan">จัดการชุดข้อสอบหลัก</button>
+                <button type="button" onclick="app.switchAdminTab('minigames')" id="adm-tab-g" class="pb-2 text-xs font-bold text-slate-400 hover:text-white">จัดการมินิเกมถาม-ตอบ</button>
+                <button type="button" onclick="app.switchAdminTab('results')" id="adm-tab-r" class="pb-2 text-xs font-bold text-slate-400 hover:text-white">ดูผลการประเมินผู้ใช้</button>
+            </div>
+
+            <!-- ADMIN TAB 1 -->
+            <div id="adm-section-questions" class="space-y-6">
+                <div class="cyber-panel p-6 space-y-4">
+                    <h3 id="admin-form-title" class="text-sm font-bold text-cyber-cyan uppercase tracking-wider flex items-center gap-2">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i> เพิ่มข้อสอบใหม่ในระบบ
+                    </h3>
+                    
+                    <form onsubmit="app.saveQuestion(event)" class="space-y-4">
+                        <input type="hidden" id="adm-q-id">
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">ชื่อบุคคลสำคัญ / นักคิด</label>
+                                <input type="text" id="adm-q-author" required placeholder="เช่น J.P. Guilford" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:border-cyber-cyan">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">กรอบทฤษฎี (Framework)</label>
+                                <input type="text" id="adm-q-framework" required placeholder="เช่น โครงสร้างทางสติปัญญา" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:border-cyber-cyan">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">มิติความคิด (Dimension)</label>
+                                <select id="adm-q-dim" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:border-cyber-cyan">
+                                    <option value="Originality">Originality (ความคิดริเริ่ม)</option>
+                                    <option value="Fluency">Fluency (ความคล่องในการคิด)</option>
+                                    <option value="Lateral Thinking">Lateral Thinking (การคิดนอกกรอบ)</option>
+                                    <option value="Analytical & Applied">Analytical & Applied (การคิดวิเคราะห์)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs text-cyber-amber mb-1 font-bold">⏱️ เวลาในการตอบข้อนี้ (วินาที)</label>
+                                <input type="number" id="adm-q-time" required min="5" max="300" value="15" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-amber-400 font-bold focus:border-cyber-amber">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">โจทย์คำถาม</label>
+                            <input type="text" id="adm-q-title" required placeholder="ระบุคำถามที่ต้องการทดสอบ..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:border-cyber-cyan">
+                        </div>
+
+                        <div class="space-y-2 pt-2 border-t border-slate-800/80">
+                            <label class="block text-xs font-bold text-slate-300">ตัวเลือกตอบ (คะแนน 1 ถึง 5)</label>
+                            <div class="grid grid-cols-1 md:grid-cols-5 gap-2">
+                                <input type="text" id="adm-opt-1" required placeholder="ตัวเลือก 1 คะแนน" class="bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white">
+                                <input type="text" id="adm-opt-2" required placeholder="ตัวเลือก 2 คะแนน" class="bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white">
+                                <input type="text" id="adm-opt-3" required placeholder="ตัวเลือก 3 คะแนน" class="bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white">
+                                <input type="text" id="adm-opt-4" required placeholder="ตัวเลือก 4 คะแนน" class="bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white">
+                                <input type="text" id="adm-opt-5" required placeholder="ตัวเลือก 5 คะแนน" class="bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white">
+                            </div>
+                        </div>
+
+                        <div class="flex gap-2 justify-end pt-2">
+                            <button type="button" onclick="app.resetAdminForm()" class="px-4 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-400 hover:text-white">ยกเลิก</button>
+                            <button type="submit" class="px-6 py-2 rounded-xl btn-cyber text-xs font-bold">บันทึกข้อสอบ</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="cyber-panel p-6 overflow-x-auto space-y-3">
+                    <h3 class="text-xs font-bold text-cyber-cyan uppercase tracking-wider">คลังข้อสอบปัจจุบันในระบบ</h3>
+                    <table class="w-full text-left text-xs text-slate-300">
+                        <thead class="bg-slate-950 text-[11px] text-slate-400 uppercase border-b border-slate-800">
+                            <tr>
+                                <th class="p-3">บุคคลสำคัญ</th>
+                                <th class="p-3">ทฤษฎี & มิติ</th>
+                                <th class="p-3">โจทย์คำถาม</th>
+                                <th class="p-3 text-center">เวลา (วิ)</th>
+                                <th class="p-3 text-right">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-questions-tbody" class="divide-y divide-slate-800/60"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ADMIN TAB 2 -->
+            <div id="adm-section-minigames" class="hidden space-y-6">
+                <div class="cyber-panel p-6 space-y-4">
+                    <h3 class="text-sm font-bold text-cyber-rose uppercase tracking-wider flex items-center gap-2">
+                        <i data-lucide="gamepad-2" class="w-4 h-4"></i> เพิ่มมินิเกมถาม-ตอบใหม่
+                    </h3>
+                    
+                    <form onsubmit="app.saveMiniGame(event)" class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">ชื่อมินิเกม (หัวข้อ)</label>
+                                <input type="text" id="adm-mg-title" required placeholder="เช่น ฝึกคิดริเริ่ม: สมาร์ตโฟนไร้จอ" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:border-cyber-rose">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">คำใบ้ / แนวทางคำตอบ</label>
+                                <input type="text" id="adm-mg-hint" required placeholder="เช่น ใช้เสียง หรือ AI ตรวจจับท่าทาง" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:border-cyber-rose">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">โจทย์มินิเกม</label>
+                            <textarea id="adm-mg-desc" required rows="2" placeholder="อธิบายสถานการณ์ท้าทายให้ผู้ใช้ตอบ..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white focus:border-cyber-rose"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">คีย์เวิร์ดเฉลย/ตรวจคำตอบ (คั่นด้วยเครื่องหมายจุลภาค ,)</label>
+                            <input type="text" id="adm-mg-keywords" required placeholder="เช่น เสียง, เลเซอร์, โฮโลแกรม, AI, สัมผัส" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:border-cyber-rose">
+                        </div>
+
+                        <div class="flex gap-2 justify-end pt-2">
+                            <button type="submit" class="px-6 py-2 rounded-xl bg-gradient-to-r from-cyber-rose to-cyber-violet text-white text-xs font-bold">บันทึกมินิเกม</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="cyber-panel p-6 overflow-x-auto space-y-3">
+                    <h3 class="text-xs font-bold text-cyber-rose uppercase tracking-wider">คลังมินิเกมปัจจุบันในระบบ</h3>
+                    <table class="w-full text-left text-xs text-slate-300">
+                        <thead class="bg-slate-950 text-[11px] text-slate-400 uppercase border-b border-slate-800">
+                            <tr>
+                                <th class="p-3">ชื่อมินิเกม</th>
+                                <th class="p-3">โจทย์คำถาม</th>
+                                <th class="p-3">คีย์เวิร์ดตรวจผล</th>
+                                <th class="p-3 text-right">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-minigames-tbody" class="divide-y divide-slate-800/60"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ADMIN TAB 3 -->
+            <div id="adm-section-results" class="hidden space-y-6">
+                <div class="cyber-panel p-6 overflow-x-auto space-y-3">
+                    <h3 id="ui-adm-tbltitle" class="text-xs font-bold text-cyber-cyan uppercase tracking-wider">ฐานข้อมูลผลการทดสอบของผู้ใช้</h3>
+                    <table class="w-full text-left text-xs text-slate-300">
+                        <thead class="bg-slate-950 text-[11px] text-slate-400 uppercase border-b border-slate-800">
+                            <tr>
+                                <th class="p-3">User</th>
+                                <th class="p-3 text-center">Score</th>
+                                <th class="p-3 text-center">MBTI Style</th>
+                                <th class="p-3 text-right">Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-table-body" class="divide-y divide-slate-800/60"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- App Logic -->
+    <script>
+        const I18N = {
+            TH: {
+                subtitle: 'ระบบวิเคราะห์กระบวนการคิดสร้างสรรค์',
+                navRole: 'นักวิจัย',
+                authTitle: 'เข้าสู่ระบบทดสอบ',
+                authSub: 'กรอกข้อมูลเพื่อเริ่มต้นการประเมิน',
+                lblUser: 'ชื่อผู้ใช้งาน',
+                lblPass: 'รหัสผ่าน',
+                btnLogin: 'เข้าสู่ระบบ',
+                btnReg: 'สมัครสมาชิก',
+                toggleReg: 'ยังไม่มีบัญชีผู้ใช้? คลิกสมัครสมาชิกที่นี่',
+                toggleLog: 'มีบัญชีอยู่แล้ว? เข้าสู่ระบบที่นี่',
+                badgeReady: 'ระบบพร้อมประเมินผลสมองเชิงสร้างสรรค์',
+                heroT1: 'วัดระดับความฉลาด',
+                heroT2: 'เชิงสร้างสรรค์และการแก้ปัญหา',
+                heroDesc: 'ระบบประเมินความคิดสร้างสรรค์ยุคใหม่ วิเคราะห์ผ่านกรอบทฤษฎีสากลพร้อมวิเคราะห์บุคลิกภาพทางสมอง MBTI แบบเรียลไทม์',
+                btnStart: 'เริ่มทำแบบทดสอบ',
+                btnNext: 'ข้อถัดไป →',
+                btnFinish: 'ส่งแบบประเมิน',
+                resSubtitle: 'รายงานสรุปผลการวิเคราะห์',
+                resTitle: 'ผลประเมินสติปัญญาเชิงสร้างสรรค์',
+                resUserLbl: 'ผู้เข้ารับการทดสอบ:',
+                resScoreLbl: 'คะแนนรวมความสร้างสรรค์',
+                chartTitle: 'มิติความคิดเทียบกับค่าเฉลี่ยสถิติส่วนรวม',
+                mbtiTitle: 'สไตล์ความคิด MBTI',
+                lblTraits: '👤 ลักษณะนิสัยโดดเด่น (General Personality)',
+                lblPower: '⚡ จุดแข็งทางปัญญาหลัก (Core Superpower)',
+                lblBlind: '⚠️ จุดปิดบอดที่ต้องระวัง (Brain Blindspot)',
+                hatsTitle: 'การประเมินสมดุลหมวกความคิด 6 ใบ (Six Thinking Hats Matrix)',
+                sandboxTitle: 'มินิเกมฝึกสมองโต้ตอบจริง (Interactive Mini-Game)',
+                sandboxSub: 'เลือกโจทย์เพื่อเริ่มเล่น',
+                btnRetry: 'ทำแบบทดสอบอีกครั้ง',
+                admTitle: 'ระบบผู้ดูแลและจัดการชุดคำถาม & มินิเกม',
+                admSub: 'จัดการคลังข้อสอบ เพิ่ม/ลบมินิเกม และดูผลการประเมินของผู้ใช้งานทั้งหมด',
+                admTblTitle: 'ฐานข้อมูลผลการทดสอบของผู้ใช้'
+            },
+            EN: {
+                subtitle: 'Creative Thinking & Intelligence Assessment',
+                navRole: 'RESEARCHER',
+                authTitle: 'System Assessment Login',
+                authSub: 'Enter your credentials to begin evaluation',
+                lblUser: 'Username',
+                lblPass: 'Password',
+                btnLogin: 'Login',
+                btnReg: 'Register',
+                toggleReg: "Don't have an account? Register here",
+                toggleLog: 'Already registered? Login here',
+                badgeReady: 'Creative Brain Assessment Engine Ready',
+                heroT1: 'Measure Your',
+                heroT2: 'Creative Intelligence & Problem Solving',
+                heroDesc: 'Next-gen creative assessment matrix evaluated through international framework and real-time MBTI brain archetypes.',
+                btnStart: 'Start Assessment',
+                btnNext: 'Next Question →',
+                btnFinish: 'Submit Evaluation',
+                resSubtitle: 'ANALYSIS SUMMARY REPORT',
+                resTitle: 'Creative Intelligence Profile',
+                resUserLbl: 'Candidate Name:',
+                resScoreLbl: 'Total Creativity Score',
+                chartTitle: 'Cognitive Dimensions vs Global Benchmark',
+                mbtiTitle: 'MBTI Thinking Style',
+                lblTraits: '👤 Behavioral Traits Overview',
+                lblPower: '⚡ Core Cognitive Superpower',
+                lblBlind: '⚠️ Cognitive Blindspot',
+                hatsTitle: 'Six Thinking Hats Balance Matrix',
+                sandboxTitle: 'Interactive Cognitive Mini-Games',
+                sandboxSub: 'Select a challenge to play',
+                btnRetry: 'Retake Assessment',
+                admTitle: 'Admin Assessment & Mini-Games Hub',
+                admSub: 'Manage questions, create mini-games, and review candidate performance database',
+                admTblTitle: 'Candidate Test Database'
+            }
+        };
+
+        const INITIAL_QUESTIONS = {
+            TH: [
+                {
+                    id: 'q1', author: 'J.P. Guilford', framework: 'โครงสร้างทางสติปัญญา (Structure of Intellect)', dimension: 'Originality', time: 15,
+                    title: 'หากคุณต้องออกแบบนวัตกรรมแก้ไขปัญหาสภาพอากาศแปรปรวน คุณเลือกจุดเริ่มต้นอย่างไร?',
+                    options: [
+                        { text: 'ปรับปรุงเทคโนโลยีที่มีอยู่เดิมให้ประหยัดพลังงานขึ้น 10%', score: 1 },
+                        { text: 'ผสานเทคโนโลยีพลังงานสะอาด 2 ชนิดเข้าด้วยกัน', score: 2 },
+                        { text: 'วิเคราะห์โครงสร้างปัญหาจากมุมมองใหม่ที่ไม่เคยมีใครทำ', score: 3 },
+                        { text: 'สร้างโมเดลที่ไม่พึ่งพาทรัพยากรแบบเดิม 100%', score: 4 },
+                        { text: 'คิดค้นกรอบแนวคิดใหม่ที่เปลี่ยนมลพิษให้กลายเป็นพลังงานบริสุทธิ์', score: 5 }
+                    ]
+                },
+                {
+                    id: 'q2', author: 'E.P. Torrance', framework: 'แบบทดสอบความคิดสร้างสรรค์ทอร์แรนซ์ (TTCT)', dimension: 'Fluency', time: 15,
+                    title: 'คุณสามารถระดมความคิดสร้างไอเดียธุรกิจใหม่จากของเหลือใช้ได้มากเท่าใดใน 10 นาที?',
+                    options: [
+                        { text: '1-2 ไอเดียที่เน้นความชัวร์และปลอดภัยไว้ก่อน', score: 1 },
+                        { text: '3-4 ไอเดียตามมาตรฐานการรีไซเคิลทั่วไป', score: 2 },
+                        { text: '5-7 ไอเดียที่เริ่มมีความหลากหลายข้ามอุตสาหกรรม', score: 3 },
+                        { text: '8-10 ไอเดียหลากมิติโดยไม่ปิดกั้นจินตนาการ', score: 4 },
+                        { text: 'พรั่งพรูมากกว่า 10 ไอเดีย และต่อยอดเป็นแนวทางจริงให้ทีมได้ทันที', score: 5 }
+                    ]
+                },
+                {
+                    id: 'q3', author: 'Edward de Bono', framework: 'การคิดนอกกรอบและหมวกความคิด 6 ใบ (Lateral Thinking & Six Hats)', dimension: 'Lateral Thinking', time: 15,
+                    title: 'เมื่อทีมติดหล่มความคิดแบบเดิมๆ ในการทำโปรเจกต์ คุณมีวิธีแก้อย่างไร?',
+                    options: [
+                        { text: 'โหวตเสียงข้างมากเพื่อเลือกทางเลือกที่ปลอดภัยที่สุด', score: 1 },
+                        { text: 'ขอเวลาเพิ่มเพื่อคิดหาทางออกตามขั้นตอนเดิม', score: 2 },
+                        { text: 'ใช้หมวกความคิด Six Thinking Hats แยกประเมินข้อดีข้อเสีย', score: 3 },
+                        { text: 'สุ่มคำที่ไม่เกี่ยวข้องกันมาเชื่อมโยงเพื่อสร้างทางออกใหม่', score: 4 },
+                        { text: 'ทำลายสมมติฐานเดิมทั้งหมด แล้วคิดย้อนศรเพื่อสร้างนวัตกรรมฉีกกรอบ', score: 5 }
+                    ]
+                },
+                {
+                    id: 'q4', author: 'ศ.ดร.เกรียงศักดิ์ เจริญวงศ์ศักดิ์', framework: 'ระบบการคิดอนาคตและความคิดสร้างสรรค์ (Future & Creative Thinking Systems)', dimension: 'Analytical & Applied', time: 15,
+                    title: 'คุณเตรียมความพร้อมในการสร้างทักษะเพื่ออนาคตในอีก 10 ปีข้างหน้าอย่างไร?',
+                    options: [
+                        { text: 'เรียนรู้ทักษะตามที่ตลาดแรงงานปัจจุบันต้องการ', score: 1 },
+                        { text: 'ศึกษาแนวโน้มเทคโนโลยีใหม่ๆ จากต่างประเทศ', score: 2 },
+                        { text: 'วิเคราะห์ภาพอนาคตหลายๆ ฉากทัศน์เพื่อเตรียมแผนรับมือ', score: 3 },
+                        { text: 'ออกแบบแผนพัฒนาทักษะเฉพาะตัวที่ไม่ซ้ำใคร', score: 4 },
+                        { text: 'สังเคราะห์การคิดอนาคตผสานกับระบบความคิด เพื่อสร้างนิเวศการเรียนรู้ใหม่', score: 5 }
+                    ]
+                }
+            ],
+            EN: [
+                {
+                    id: 'q1', author: 'J.P. Guilford', framework: 'Structure of Intellect', dimension: 'Originality', time: 15,
+                    title: 'How would you initiate a groundbreaking innovation to solve climate change?',
+                    options: [
+                        { text: 'Improve existing technology efficiency by 10%', score: 1 },
+                        { text: 'Combine two existing clean energy technologies', score: 2 },
+                        { text: 'Deconstruct the problem from an unprecedented perspective', score: 3 },
+                        { text: 'Build a system completely independent of legacy resources', score: 4 },
+                        { text: 'Pioneer a paradigm shift that turns pollutants directly into clean energy', score: 5 }
+                    ]
+                },
+                {
+                    id: 'q2', author: 'E.P. Torrance', framework: 'Torrance Tests of Creative Thinking (TTCT)', dimension: 'Fluency', time: 15,
+                    title: 'How many viable business ideas can you brainstorm from recycled waste in 10 minutes?',
+                    options: [
+                        { text: '1-2 safe and conventional ideas', score: 1 },
+                        { text: '3-4 standard recycling concepts', score: 2 },
+                        { text: '5-7 cross-industry innovative ideas', score: 3 },
+                        { text: '8-10 highly creative, out-of-the-box concepts', score: 4 },
+                        { text: '10+ fluid concepts with immediate execution roadmaps', score: 5 }
+                    ]
+                },
+                {
+                    id: 'q3', author: 'Edward de Bono', framework: 'Lateral Thinking & Six Hats', dimension: 'Lateral Thinking', time: 15,
+                    title: 'How do you break a team out of cognitive stagnation during a project deadlock?',
+                    options: [
+                        { text: 'Take a majority vote for the safest option', score: 1 },
+                        { text: 'Request more time using conventional methods', score: 2 },
+                        { text: 'Apply Six Thinking Hats to evaluate pros/cons', score: 3 },
+                        { text: 'Use random word association to trigger novel solutions', score: 4 },
+                        { text: 'Shatter all fundamental assumptions and reverse-engineer solution', score: 5 }
+                    ]
+                },
+                {
+                    id: 'q4', author: 'Prof. Dr. Kriengsak Chareonwongsak', framework: 'Future & Creative Thinking Systems', dimension: 'Analytical & Applied', time: 15,
+                    title: 'How do you prepare yourself for future skills needed in the next decade?',
+                    options: [
+                        { text: 'Acquire skills currently demanded by job market', score: 1 },
+                        { text: 'Study international emerging technology trends', score: 2 },
+                        { text: 'Analyze multiple future scenario maps for contingency', score: 3 },
+                        { text: 'Design a unique personalized skill development path', score: 4 },
+                        { text: 'Synthesize foresight and systems thinking to create a learning ecosystem', score: 5 }
+                    ]
+                }
+            ]
+        };
+
+        const INITIAL_MINIGAMES = [
+            {
+                id: 'mg1',
+                title: 'ฝึกคิดริเริ่ม: สมาร์ตโฟนไร้หน้าจอ',
+                hint: 'คิดถึงการสั่งการด้วยเสียง คลื่นสมอง ปลายนิ้วสัมผัส หรือภาพโฮโลแกรมกลางอากาศ',
+                desc: 'หากสมาร์ตโฟนยุคหน้าไม่มีหน้าจอสัมผัสเลยแม้แต่นิ้วเดียว คุณจะออกแบบระบบโต้ตอบผู้ใช้ (User Interaction) อย่างไรให้ฉีกกรอบที่สุด?',
+                keywords: ['เสียง', 'โฮโลแกรม', 'เลเซอร์', 'สัมผัส', 'AI', 'คลื่นสมอง', 'voice', 'haptic', 'hologram']
+            },
+            {
+                id: 'mg2',
+                title: 'ฝึกความคล่อง: อิฐบล็อกอเนกประสงค์',
+                hint: 'ระบุประโยชน์ใช้สอยอื่นๆ ที่ไม่เกี่ยวข้องกับการสร้างบ้านหรือก่อสร้าง เช่น ที่ทับกระดาษ ที่กั้นหนังสือ หรืออุปกรณ์ออกกำลังกาย',
+                desc: 'เสนอประโยชน์ใช้สอยของ "อิฐก้อนเดียว" ในเชิงศิลปะ เทคโนโลยี หรือชีวิตประจำวัน มาให้ได้มากที่สุดเท่าที่คุณจะคิดออก',
+                keywords: ['ทับกระดาษ', 'ตกแต่ง', 'ออกกำลังกาย', 'ปลูกผัก', 'กรองน้ำ', 'เตา', 'art', 'filter', 'weight', 'book']
+            }
+        ];
+
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        class SoundFX {
+            constructor() { this.ctx = null; }
+            init() { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); }
+            click() {
+                this.init(); if (!this.ctx) return;
+                const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain();
+                osc.type = 'sine'; osc.frequency.setValueAtTime(800, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(400, this.ctx.currentTime + 0.05);
+                gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.05);
+                osc.connect(gain); gain.connect(this.ctx.destination);
+                osc.start(); osc.stop(this.ctx.currentTime + 0.05);
+            }
+            success() {
+                this.init(); if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(523.25, now);
+                osc.frequency.setValueAtTime(659.25, now + 0.1);
+                osc.frequency.setValueAtTime(783.99, now + 0.2);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.4);
+                osc.connect(gain); gain.connect(this.ctx.destination);
+                osc.start(); osc.stop(now + 0.4);
+            }
+        }
+
+        const sfx = new SoundFX();
+
+        // ==== คลังข้อความ Feedback สไตล์ความคิด MBTI ====
+        // แต่ละกลุ่ม (archetype) มีข้อความสำรอง 5 แบบต่อหัวข้อ (traits/power/blind)
+        // สุ่มผสมกันได้ 5 x 5 x 5 = 125 รูปแบบต่อกลุ่ม x 4 กลุ่ม = 500 ชุดที่แตกต่างกัน
+        // เพื่อลดโอกาสที่ผู้ใช้แต่ละคนจะได้ Feedback ข้อความซ้ำกันเป๊ะๆ
+        const MBTI_VARIANTS = {
+            TH: {
+                ENTP: {
+                    tag: 'ENTP (นวัตกรผู้กล้าฉีกกรอบ)',
+                    traits: [
+                        'ฉลาด แก่นแก้ว ชื่นชอบการถกเถียงและแลกเปลี่ยนไอเดีย มีความกระตือรือร้นสูงในการท้าทายสิ่งเดิมๆ มักเห็นโอกาสในสิ่งที่คนอื่นมองว่าไร้ทางออก',
+                        'ช่างซักถาม ไม่ยอมรับคำตอบสำเร็จรูป ชอบพลิกแพลงมุมมองเดิมให้กลายเป็นไอเดียใหม่อยู่เสมอ',
+                        'มีไฟในการทดลองสิ่งใหม่ตลอดเวลา กล้าเสี่ยงทางความคิด และสนุกกับการโต้แย้งเชิงสร้างสรรค์',
+                        'มองเห็นความเป็นไปได้ในทุกสถานการณ์ ไม่ยึดติดกรอบเดิม ชอบเชื่อมโยงศาสตร์ต่างๆ เข้าด้วยกัน',
+                        'ปราดเปรื่องและกล้าแหกกฎ ใช้พลังงานเชิงบวกผลักดันให้คนรอบข้างกล้าคิดนอกกรอบไปพร้อมกัน'
+                    ],
+                    power: [
+                        'มีความสามารถระดับสูงในการสร้างไอเดียแหวกแนวที่ไม่เคยมีใครคิดมาก่อน ชอบเชื่อมโยงสิ่งที่ไม่เกี่ยวข้องกันให้ออกมาเป็นนวัตกรรมใหม่',
+                        'สามารถมองเห็นความเชื่อมโยงที่ซ่อนอยู่ระหว่างเรื่องที่ดูไม่เกี่ยวข้องกัน แล้วสร้างเป็นไอเดียก้าวกระโดด',
+                        'ถนัดพลิกวิกฤตให้เป็นโอกาส มักคิดค้นทางออกที่ไม่มีใครคาดคิดมาก่อนได้อย่างรวดเร็ว',
+                        'มีศักยภาพสูงในการจุดประกายไอเดียบุกเบิกที่เปลี่ยนวิธีคิดของทีมทั้งหมด',
+                        'เก่งในการผสมผสานความรู้และแนวคิดข้ามสายงานจนเกิดนวัตกรรมที่แปลกใหม่'
+                    ],
+                    blind: [
+                        'อาจเบื่อสภาวะการลงมือทำรายละเอียดซ้ำๆ หรืออาจละเลยขั้นการขยายผลให้เป็นรูปธรรม',
+                        'อาจเริ่มโปรเจกต์ใหม่บ่อยเกินไปจนโปรเจกต์เดิมค้างคาไม่เสร็จสมบูรณ์',
+                        'บางครั้งมองข้ามรายละเอียดปลีกย่อยที่สำคัญเพราะสนใจภาพใหญ่มากกว่า',
+                        'อาจทำให้คนรอบข้างตามไม่ทันเพราะเปลี่ยนทิศทางความคิดเร็วเกินไป',
+                        'ต้องระวังการพูดโต้แย้งแรงเกินไปจนกระทบความรู้สึกของผู้อื่นโดยไม่ตั้งใจ'
+                    ]
+                },
+                INTJ: {
+                    tag: 'INTJ (สถาปนิกนักวางระบบ)',
+                    traits: [
+                        'เงียบขรึม มีระเบียบ มุ่งมั่น และช่างสังเกต มองทุกอย่างเป็นระบบและสมการ ชอบวางแผนระยะยาว และต้องการประสิทธิภาพสูงสุดในทุกเรื่อง',
+                        'รอบคอบ เป็นระบบระเบียบ ชอบวิเคราะห์ก่อนตัดสินใจ และมักมีแผนสำรองอยู่เสมอ',
+                        'มุ่งเป้าหมายชัดเจน ไม่ชอบทำงานแบบไร้ทิศทาง ให้คุณค่ากับความแม่นยำและข้อมูลที่เชื่อถือได้',
+                        'มีวินัยในตนเองสูง ชอบมองภาพรวมก่อนลงมือ และพร้อมปรับแผนเมื่อพบข้อมูลใหม่ที่ดีกว่า',
+                        'สุขุมเยือกเย็น ชอบตั้งคำถามเชิงลึกกับทุกระบบ เพื่อหาจุดที่ยังพัฒนาได้อีก'
+                    ],
+                    power: [
+                        'สามารถมองเห็นโครงสร้างภาพใหญ่และวางกลยุทธ์ได้อย่างเป็นระบบ คิดวิเคราะห์ประยุกต์ใช้นวัตกรรมเข้ากับชีวิตจริงได้อย่างเฉียบคม',
+                        'ถนัดออกแบบแผนงานระยะยาวที่รัดกุม และคาดการณ์อุปสรรคล่วงหน้าได้แม่นยำ',
+                        'สามารถแปลงไอเดียที่ซับซ้อนให้กลายเป็นขั้นตอนปฏิบัติที่ชัดเจนและวัดผลได้',
+                        'เก่งในการหาจุดบกพร่องของระบบเดิม แล้วออกแบบทางแก้ที่มีประสิทธิภาพกว่า',
+                        'มีความสามารถในการบริหารทรัพยากรอย่างคุ้มค่าที่สุดเพื่อผลลัพธ์สูงสุด'
+                    ],
+                    blind: [
+                        'ยึดติดกับกรอบเหตุผลและตรรกะมากเกินไป จนอาจมองข้ามไอเดียที่มาจากอารมณ์หรือสัญชาตญาณ',
+                        'อาจใช้เวลาวางแผนนานเกินไปจนพลาดจังหวะลงมือทำที่เหมาะสม',
+                        'บางครั้งเข้มงวดกับมาตรฐานของตัวเองและผู้อื่นมากเกินไป',
+                        'อาจมองข้ามความคิดเห็นของผู้อื่นหากไม่มีข้อมูลสนับสนุนที่ชัดเจนพอ',
+                        'ยากที่จะยอมรับแผนที่ไม่เป็นระบบ แม้ว่าบางครั้งความยืดหยุ่นจะได้ผลลัพธ์ที่ดีกว่า'
+                    ]
+                },
+                ENFP: {
+                    tag: 'ENFP (นักคิดนักจุดประกาย)',
+                    traits: [
+                        'มองโลกในแง่ดี มนุษยสัมพันธ์ยอดเยี่ยม มีพลังงานเปี่ยมล้น ชอบสำรวจความเป็นไปได้ใหม่ๆ และสร้างแรงบันดาลใจให้ผู้คนรอบข้าง',
+                        'ร่าเริง เปิดกว้าง ชอบพบปะผู้คนและแลกเปลี่ยนไอเดียใหม่ๆ อยู่เสมอ',
+                        'เต็มไปด้วยพลังบวก ชอบชวนคนอื่นลองทำสิ่งที่ไม่เคยทำมาก่อน',
+                        'มีจินตนาการกว้างไกล มองเห็นความเป็นไปได้หลายทางในเวลาเดียวกัน',
+                        'อบอุ่น เข้าถึงง่าย ทำให้บรรยากาศการระดมความคิดสนุกและมีชีวิตชีวา'
+                    ],
+                    power: [
+                        'มีความคล่องในการคิดสูงมาก พรั่งพรูไอเดียออกมาได้อย่างลื่นไหลและหลากหลาย ช่วยสร้างแรงบันดาลใจให้ทีมคิดนอกกรอบได้เสมอ',
+                        'สามารถสร้างไอเดียได้จำนวนมากในเวลาอันสั้น และถ่ายทอดออกมาให้คนอื่นเข้าใจง่าย',
+                        'เก่งในการเชื่อมโยงผู้คนและไอเดียเข้าด้วยกันจนเกิดพลังทีมที่สร้างสรรค์',
+                        'มีความสามารถในการมองเห็นแง่มุมใหม่ๆ ของปัญหาเดิมได้อย่างรวดเร็ว',
+                        'ถนัดกระตุ้นให้ทีมกล้าเสนอไอเดียที่แปลกใหม่โดยไม่กลัวถูกตัดสิน'
+                    ],
+                    blind: [
+                        'มีไอเดียมากเกินไปจนอาจตัดสินใจเลือกทางออกที่ดีที่สุดได้ยาก หรือวู่วามเปลี่ยนเป้าหมายบ่อย',
+                        'อาจให้ความสำคัญกับการเริ่มไอเดียใหม่มากกว่าการทำไอเดียเดิมให้เสร็จสมบูรณ์',
+                        'บางครั้งตัดสินใจด้วยอารมณ์มากกว่าการวิเคราะห์ข้อมูลอย่างละเอียด',
+                        'อาจฟุ้งซ่านกับความเป็นไปได้ใหม่ๆ จนหลงลืมกำหนดเวลาเดิมที่วางไว้',
+                        'ต้องระวังไม่ให้ความกระตือรือร้นบดบังรายละเอียดที่จำเป็นต่อการนำไปใช้จริง'
+                    ]
+                },
+                INTP: {
+                    tag: 'INTP (นักคิดเชิงระบบรอบคอบ)',
+                    traits: [
+                        'รักอิสระ ช่างคิด ช่างสงสัย ชอบเจาะลึกในรายละเอียดทางเทคโนโลยีหรือทฤษฎี รักการแก้ปัญหาที่ซับซ้อนด้วยตรรกะอันบริสุทธิ์',
+                        'ชอบตั้งคำถามกับทุกสิ่ง ไม่รีบเชื่ออะไรง่ายๆ จนกว่าจะพิสูจน์ด้วยเหตุผล',
+                        'สงบนิ่ง ชอบทำงานคนเดียวเพื่อคิดวิเคราะห์อย่างละเอียดถี่ถ้วน',
+                        'มีความอยากรู้อยากเห็นสูง ชอบเจาะลึกในหัวข้อที่สนใจจนถึงแก่น',
+                        'เป็นนักคิดอิสระที่ให้คุณค่ากับความถูกต้องทางตรรกะมากกว่าความเห็นส่วนใหญ่'
+                    ],
+                    power: [
+                        'มองโลกผ่านเลนส์ตรรกะที่รัดกุม สามารถประเมินความเสี่ยง จุดอ่อน และสร้างโซลูชันที่จับต้องได้และมีเสถียรภาพสูง',
+                        'ถนัดวิเคราะห์ปัญหาที่ซับซ้อนให้แตกออกเป็นส่วนย่อยที่เข้าใจง่าย',
+                        'สามารถมองเห็นข้อบกพร่องเชิงตรรกะในแผนงานที่คนอื่นมองข้าม',
+                        'เก่งในการออกแบบระบบหรือกระบวนการที่แม่นยำและตรวจสอบได้',
+                        'มีความสามารถในการหาคำตอบที่ลึกซึ้งกว่าคนทั่วไปในเรื่องที่สนใจ'
+                    ],
+                    blind: [
+                        'ตั้งคำถามกับสมมติฐานมากเกินไปจนอาจทำให้การตัดสินใจเริ่มทำสิ่งใหม่ล่าช้า',
+                        'อาจใช้เวลาคิดวิเคราะห์นานเกินไปจนพลาดจังหวะลงมือทำจริง',
+                        'บางครั้งอธิบายแนวคิดของตัวเองให้ผู้อื่นเข้าใจได้ยาก เพราะคิดในรายละเอียดที่ลึกเกินไป',
+                        'อาจดูห่างเหินในสายตาผู้อื่นเพราะให้ความสำคัญกับตรรกะมากกว่าความรู้สึก',
+                        'ยากที่จะลงมือทำหากยังไม่มั่นใจว่าแนวคิดสมบูรณ์แบบเพียงพอ'
+                    ]
+                }
+            },
+            EN: {
+                ENTP: {
+                    tag: 'ENTP (The Visionary Disruptor)',
+                    traits: [
+                        'Sharp, charismatic, and endlessly curious. Thrives on challenging traditional norms and converting complex chaos into breakthrough innovations.',
+                        'A relentless questioner who never settles for the obvious answer, always reframing old ideas into something new.',
+                        'Energized by experimentation, comfortable taking intellectual risks, and enjoys spirited creative debate.',
+                        'Spots possibility in every situation, rarely bound by convention, and loves connecting unrelated fields.',
+                        'Bold and quick-witted, using contagious energy to push others toward unconventional thinking.'
+                    ],
+                    power: [
+                        'Exceptional ability to synthesize disparate ideas into disruptive solutions.',
+                        'Spots hidden connections between seemingly unrelated topics and turns them into leapfrog ideas.',
+                        'Turns setbacks into opportunities, often finding unexpected solutions in record time.',
+                        'Has a strong knack for sparking pioneering ideas that shift an entire team\'s mindset.',
+                        'Skilled at blending cross-disciplinary knowledge into genuinely novel innovation.'
+                    ],
+                    blind: [
+                        'May quickly lose interest during routine execution phases.',
+                        'Tends to start new projects before finishing the last one.',
+                        'Can overlook important details while chasing the bigger picture.',
+                        'May shift direction so fast that others struggle to keep up.',
+                        'Should watch that passionate debate doesn\'t unintentionally come across as combative.'
+                    ]
+                },
+                INTJ: {
+                    tag: 'INTJ (The Strategic Architect)',
+                    traits: [
+                        'Quiet, analytical, and highly structured. Views the world through systemic logic and long-term strategic frameworks.',
+                        'Methodical and observant, prefers to analyze thoroughly before deciding, usually with a backup plan ready.',
+                        'Goal-driven and allergic to directionless work, values precision and reliable data above all.',
+                        'Highly self-disciplined, sees the big picture first, and readily adapts plans when better data appears.',
+                        'Calm and probing, constantly questioning systems to find room for improvement.'
+                    ],
+                    power: [
+                        'Mastery in building robust, scalable execution blueprints.',
+                        'Skilled at designing airtight long-term plans and anticipating obstacles ahead of time.',
+                        'Can translate complex ideas into clear, measurable action steps.',
+                        'Excellent at spotting flaws in existing systems and engineering more effective fixes.',
+                        'Manages resources with remarkable efficiency to maximize outcomes.'
+                    ],
+                    blind: [
+                        'Risk of over-analyzing and dismissing intuitive/emotional solutions.',
+                        'May spend too long planning and miss the right moment to act.',
+                        'Can be overly strict with standards, both for self and others.',
+                        'May dismiss others\' input without sufficiently rigorous supporting data.',
+                        'Struggles to embrace unstructured plans, even when flexibility would work better.'
+                    ]
+                },
+                ENFP: {
+                    tag: 'ENFP (The Creative Catalyst)',
+                    traits: [
+                        'Energetic, optimistic, and highly inspiring. Continuously explores novel possibilities and energizes cross-functional teams.',
+                        'Cheerful and open, always eager to meet people and trade fresh ideas.',
+                        'Radiates positive energy, loves inviting others to try something they\'ve never done before.',
+                        'Highly imaginative, able to see multiple possibilities at once.',
+                        'Warm and approachable, keeping brainstorms lively and fun.'
+                    ],
+                    power: [
+                        'High ideational fluency with non-stop creative output.',
+                        'Generates a large volume of ideas quickly and communicates them in ways others easily grasp.',
+                        'Great at connecting people and ideas into a genuinely creative team dynamic.',
+                        'Quickly sees fresh angles on old problems.',
+                        'Skilled at encouraging teams to voice bold ideas without fear of judgment.'
+                    ],
+                    blind: [
+                        'Difficulty finalizing a single idea due to option paralysis.',
+                        'May prioritize starting new ideas over finishing existing ones.',
+                        'Sometimes decides based on feeling rather than careful analysis.',
+                        'Can get swept up chasing new possibilities and lose track of original deadlines.',
+                        'Should watch that enthusiasm doesn\'t bury details needed for real-world execution.'
+                    ]
+                },
+                INTP: {
+                    tag: 'INTP (The Logical Systems Thinker)',
+                    traits: [
+                        'Independent, deeply analytical, and inventive. Passionate about solving complex problems using pure logic.',
+                        'Questions everything and rarely accepts a claim until it\'s been logically verified.',
+                        'Calm and solitary by preference, working through analysis with great thoroughness.',
+                        'Intensely curious, digging into topics of interest down to their fundamentals.',
+                        'An independent thinker who values logical correctness over popular opinion.'
+                    ],
+                    power: [
+                        'Impeccable structural analysis and risk evaluation skills.',
+                        'Breaks complex problems down into clear, understandable components.',
+                        'Spots logical flaws in plans that others tend to miss.',
+                        'Excellent at designing precise, verifiable systems or processes.',
+                        'Capable of reaching deeper answers than most in areas of genuine interest.'
+                    ],
+                    blind: [
+                        'Can suffer from analysis paralysis before execution.',
+                        'May spend too long analyzing and miss the moment to actually act.',
+                        'Can struggle to explain their own reasoning to others due to excessive depth.',
+                        'May come across as detached since logic is prioritized over feeling.',
+                        'Reluctant to act until an idea feels fully complete.'
+                    ]
+                }
+            }
+        };
+
+        function pickRandomItem(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        class AppEngine {
+            constructor() {
+                this.lang = 'TH';
+                this.currentUser = null;
+                this.isRegister = false;
+                this.currentIdx = 0;
+                this.answers = [];
+                this.activeQuestions = [];
+                this.activeMiniGame = null;
+                this.chart = null;
+
+                this.timerInterval = null;
+                this.totalTimerInterval = null;
+                this.currentQuestionTimeLeft = 0;
+                this.maxTimeForQuestion = 15;
+                this.totalSecondsRemaining = 60;
+                this.totalTimeConfigured = 60;
+
+                // ทำไม่ทันเวลา -> true (ใช้เพื่อซ่อนส่วน Feedback/มินิเกมในหน้าสรุปผล)
+                this.hasTimedOut = false;
+
+                // ป้องกันการกดปุ่ม Back ของเบราว์เซอร์ระหว่างทำแบบทดสอบ
+                this.preventBack = () => {
+                    history.pushState({ auraQuiz: true }, '', '');
+                    this.showBackBlockedToast();
+                };
+                this.beforeUnloadHandler = (e) => {
+                    e.preventDefault();
+                    e.returnValue = '';
+                };
+                this.backGuardActive = false;
+
+                this.init();
+            }
+
+            init() {
+                if (!localStorage.getItem('aura_users_v2')) {
+                    const seed = [{ username: 'admin', password: 'zzz', role: 'admin', result: null }];
+                    localStorage.setItem('aura_users_v2', JSON.stringify(seed));
+                }
+                if (!localStorage.getItem('aura_questions_v2')) {
+                    localStorage.setItem('aura_questions_v2', JSON.stringify(INITIAL_QUESTIONS));
+                }
+                if (!localStorage.getItem('aura_minigames_v2')) {
+                    localStorage.setItem('aura_minigames_v2', JSON.stringify(INITIAL_MINIGAMES));
+                }
+
+                const sess = localStorage.getItem('aura_sess_v2');
+                if (sess) {
+                    this.currentUser = JSON.parse(sess);
+                    this.updateNav();
+                    if (this.currentUser.role === 'admin') this.navigate('admin');
+                    else this.navigate('landing');
+                } else {
+                    this.navigate('auth');
+                }
+                this.applyLanguage();
+                lucide.createIcons();
+            }
+
+            toggleLanguage() {
+                sfx.click();
+                this.lang = this.lang === 'TH' ? 'EN' : 'TH';
+                document.getElementById('lang-btn-text').textContent = this.lang;
+                this.applyLanguage();
+
+                if (!document.getElementById('view-quiz').classList.contains('hidden')) {
+                    this.prepareQuestions();
+                    this.renderQuestionUIOnly();
+                } else if (!document.getElementById('view-result').classList.contains('hidden')) {
+                    this.finishAndShowResults();
+                }
+            }
+
+            applyLanguage() {
+                const t = I18N[this.lang];
+                document.getElementById('ui-subtitle').textContent = t.subtitle;
+                document.getElementById('ui-nav-role').textContent = t.navRole;
+                document.getElementById('ui-auth-title').textContent = this.isRegister ? t.btnReg : t.authTitle;
+                document.getElementById('ui-auth-sub').textContent = t.authSub;
+                document.getElementById('ui-lbl-user').textContent = t.lblUser;
+                document.getElementById('ui-lbl-pass').textContent = t.lblPass;
+                document.getElementById('btn-auth-submit').textContent = this.isRegister ? t.btnReg : t.btnLogin;
+                document.getElementById('btn-auth-toggle').textContent = this.isRegister ? t.toggleLog : t.toggleReg;
+
+                document.getElementById('ui-badge-ready').textContent = t.badgeReady;
+                document.getElementById('ui-hero-t1').textContent = t.heroT1;
+                document.getElementById('ui-hero-t2').textContent = t.heroT2;
+                document.getElementById('ui-hero-desc').textContent = t.heroDesc;
+                document.getElementById('ui-btn-start').textContent = t.btnStart;
+
+                document.getElementById('ui-btn-next').textContent = t.btnNext;
+
+                document.getElementById('ui-res-subtitle').textContent = t.resSubtitle;
+                document.getElementById('ui-res-title').textContent = t.resTitle;
+                document.getElementById('ui-res-userlbl').textContent = t.resUserLbl;
+                document.getElementById('ui-res-scorelbl').textContent = t.resScoreLbl;
+                document.getElementById('ui-chart-title').innerHTML = `<i data-lucide="radar" class="w-4 h-4 text-cyber-cyan"></i> ${t.chartTitle}`;
+                document.getElementById('ui-mbti-title').innerHTML = `<i data-lucide="cpu" class="w-4 h-4 text-cyber-violet"></i> ${t.mbtiTitle}`;
+                document.getElementById('ui-lbl-traits').textContent = t.lblTraits;
+                document.getElementById('ui-lbl-power').textContent = t.lblPower;
+                document.getElementById('ui-lbl-blind').textContent = t.lblBlind;
+                document.getElementById('ui-hats-title').innerHTML = `<i data-lucide="layers" class="w-4 h-4 text-cyber-emerald"></i> ${t.hatsTitle}`;
+                document.getElementById('ui-sandbox-title').innerHTML = `<i data-lucide="gamepad-2" class="w-4 h-4 text-cyber-rose"></i> ${t.sandboxTitle}`;
+                document.getElementById('ui-sandbox-sub').textContent = t.sandboxSub;
+                document.getElementById('ui-btn-retry').textContent = t.btnRetry;
+
+                document.getElementById('ui-adm-title').textContent = t.admTitle;
+                document.getElementById('ui-adm-sub').textContent = t.admSub;
+                document.getElementById('ui-adm-tbltitle').textContent = t.admTblTitle;
+                lucide.createIcons();
+            }
+
+            updateNav() {
+                const nav = document.getElementById('nav-user-panel');
+                if (this.currentUser) {
+                    nav.classList.remove('hidden');
+                    document.getElementById('nav-user-name').textContent = this.currentUser.username;
+                } else {
+                    nav.classList.add('hidden');
+                }
+            }
+
+            navigate(view) {
+                clearInterval(this.timerInterval);
+                clearInterval(this.totalTimerInterval);
+
+                // เปิด/ปิดการป้องกันปุ่มย้อนกลับของเบราว์เซอร์ เฉพาะตอนอยู่ในหน้าแบบทดสอบเท่านั้น
+                if (view === 'quiz') {
+                    this.enableBackGuard();
+                } else {
+                    this.disableBackGuard();
+                }
+
+                ['auth', 'landing', 'quiz', 'result', 'admin'].forEach(v => {
+                    document.getElementById(`view-${v}`).classList.add('hidden');
+                });
+                document.getElementById(`view-${view}`).classList.remove('hidden');
+                document.getElementById('modal-timeout').classList.add('hidden');
+
+                const langBtn = document.getElementById('btn-lang-toggle');
+                if (view === 'admin') {
+                    langBtn.classList.add('hidden');
+                    this.renderAdminQuestionsTable();
+                    this.renderAdminMiniGamesTable();
+                    this.renderAdminUserResultsTable();
+                    this.loadTotalTimeSettingUI();
+                } else {
+                    langBtn.classList.remove('hidden');
+                }
+                lucide.createIcons();
+            }
+
+            // ===== Back-Navigation Guard (ป้องกันการกดย้อนกลับระหว่างทำแบบทดสอบ) =====
+            enableBackGuard() {
+                if (this.backGuardActive) return;
+                this.backGuardActive = true;
+                history.pushState({ auraQuiz: true }, '', '');
+                window.addEventListener('popstate', this.preventBack);
+                window.addEventListener('beforeunload', this.beforeUnloadHandler);
+            }
+
+            disableBackGuard() {
+                if (!this.backGuardActive) return;
+                this.backGuardActive = false;
+                window.removeEventListener('popstate', this.preventBack);
+                window.removeEventListener('beforeunload', this.beforeUnloadHandler);
+            }
+
+            showBackBlockedToast() {
+                const toast = document.getElementById('quiz-back-toast');
+                if (!toast) return;
+                toast.classList.remove('hidden');
+                clearTimeout(this._backToastTimer);
+                this._backToastTimer = setTimeout(() => toast.classList.add('hidden'), 2200);
+            }
+
+            // ===== การตั้งค่าเวลารวมของแบบทดสอบ (แก้ไขได้โดยแอดมิน) =====
+            getTotalTimeSetting() {
+                const v = parseInt(localStorage.getItem('aura_total_time_v2'));
+                return (!isNaN(v) && v > 0) ? v : 60;
+            }
+
+            loadTotalTimeSettingUI() {
+                const input = document.getElementById('adm-total-time');
+                if (input) input.value = this.getTotalTimeSetting();
+            }
+
+            saveTotalTimeSetting() {
+                sfx.click();
+                const input = document.getElementById('adm-total-time');
+                let val = parseInt(input.value);
+                if (isNaN(val) || val < 10) val = 60;
+                if (val > 3600) val = 3600;
+                input.value = val;
+                localStorage.setItem('aura_total_time_v2', val);
+
+                const msg = document.getElementById('adm-total-time-saved-msg');
+                if (msg) {
+                    msg.classList.remove('hidden');
+                    clearTimeout(this._totalTimeMsgTimer);
+                    this._totalTimeMsgTimer = setTimeout(() => msg.classList.add('hidden'), 2200);
+                }
+            }
+
+            toggleAuthMode() {
+                sfx.click();
+                this.isRegister = !this.isRegister;
+                this.applyLanguage();
+            }
+
+            handleAuth(e) {
+                e.preventDefault();
+                sfx.click();
+                const u = document.getElementById('input-username').value.trim();
+                const p = document.getElementById('input-password').value.trim();
+                const users = JSON.parse(localStorage.getItem('aura_users_v2')) || [];
+
+                if (this.isRegister) {
+                    if (users.find(x => x.username === u)) {
+                        alert(this.lang === 'TH' ? 'ชื่อผู้ใช้นี้มีในระบบแล้ว' : 'Username already exists');
+                        return;
+                    }
+                    const newUser = { username: u, password: p, role: 'user', result: null };
+                    users.push(newUser);
+                    localStorage.setItem('aura_users_v2', JSON.stringify(users));
+                    this.currentUser = newUser;
+                    localStorage.setItem('aura_sess_v2', JSON.stringify(newUser));
+                    this.updateNav();
+                    this.navigate('landing');
+                } else {
+                    const found = users.find(x => x.username === u && x.password === p);
+                    if (found) {
+                        this.currentUser = found;
+                        localStorage.setItem('aura_sess_v2', JSON.stringify(found));
+                        this.updateNav();
+                        if (found.role === 'admin') this.navigate('admin');
+                        else this.navigate('landing');
+                    } else {
+                        alert(this.lang === 'TH' ? 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง' : 'Invalid credentials');
+                    }
+                }
+            }
+
+            logout() {
+                sfx.click();
+                localStorage.removeItem('aura_sess_v2');
+                this.currentUser = null;
+                this.updateNav();
+                this.navigate('auth');
+            }
+
+            prepareQuestions() {
+                const store = JSON.parse(localStorage.getItem('aura_questions_v2')) || INITIAL_QUESTIONS;
+                const pool = store[this.lang] || store['TH'];
+                this.activeQuestions = pool.map(q => ({
+                    ...q,
+                    options: shuffleArray(q.options)
+                }));
+            }
+
+            startAssessment() {
+                sfx.click();
+                this.currentIdx = 0;
+                this.hasTimedOut = false;
+                this.totalTimeConfigured = this.getTotalTimeSetting();
+                this.totalSecondsRemaining = this.totalTimeConfigured;
+                this.prepareQuestions();
+                this.answers = new Array(this.activeQuestions.length).fill(null);
+                this.navigate('quiz');
+                this.startTotalTimer();
+                this.renderQuestion();
+            }
+
+            startTotalTimer() {
+                clearInterval(this.totalTimerInterval);
+                this.updateTotalTimerUI();
+                this.totalTimerInterval = setInterval(() => {
+                    this.totalSecondsRemaining--;
+                    this.updateTotalTimerUI();
+
+                    if (this.totalSecondsRemaining <= 0) {
+                        clearInterval(this.totalTimerInterval);
+                        clearInterval(this.timerInterval);
+                        this.finishAndShowResults();
+                    }
+                }, 1000);
+            }
+
+            updateTotalTimerUI() {
+                const mins = Math.floor(this.totalSecondsRemaining / 60).toString().padStart(2, '0');
+                const secs = (this.totalSecondsRemaining % 60).toString().padStart(2, '0');
+                document.getElementById('quiz-total-timer-text').textContent = `${mins}:${secs}`;
+            }
+
+            startQuestionTimer(seconds) {
+                clearInterval(this.timerInterval);
+                this.maxTimeForQuestion = seconds || 15;
+                this.currentQuestionTimeLeft = this.maxTimeForQuestion;
+                this.updateTimerUI();
+
+                this.timerInterval = setInterval(() => {
+                    this.currentQuestionTimeLeft--;
+                    this.updateTimerUI();
+
+                    if (this.currentQuestionTimeLeft <= 0) {
+                        clearInterval(this.timerInterval);
+                        this.handleTimeOut();
+                    }
+                }, 1000);
+            }
+
+            updateTimerUI() {
+                document.getElementById('quiz-timer-text').textContent = this.currentQuestionTimeLeft;
+                const bar = document.getElementById('timer-bar');
+                const percent = (this.currentQuestionTimeLeft / this.maxTimeForQuestion) * 100;
+                bar.style.width = `${percent}%`;
+
+                const timerBadge = document.getElementById('quiz-timer-badge');
+                if (this.currentQuestionTimeLeft <= 5) {
+                    timerBadge.className = "flex items-center gap-1.5 bg-cyber-rose/20 border border-cyber-rose/50 text-cyber-rose px-3 py-1.5 rounded-xl text-xs font-mono font-bold animate-pulse";
+                } else {
+                    timerBadge.className = "flex items-center gap-1.5 bg-cyber-amber/10 border border-cyber-amber/30 text-cyber-amber px-3 py-1.5 rounded-xl text-xs font-mono font-bold";
+                }
+            }
+
+            handleTimeOut() {
+                // เมื่อหมดเวลา เปิด Modal ให้เลือก ทำข้อนี้ใหม่ หรือ ดูสรุปผลเลย (ไม่มีการข้ามข้ออัตโนมัติ และไม่มี Feedback ส่วนตัว)
+                document.getElementById('modal-timeout').classList.remove('hidden');
+            }
+
+            timeoutRetry() {
+                sfx.click();
+                document.getElementById('modal-timeout').classList.add('hidden');
+                this.renderQuestion();
+            }
+
+            timeoutShowSummary() {
+                sfx.click();
+                this.hasTimedOut = true;
+                document.getElementById('modal-timeout').classList.add('hidden');
+                this.finishAndShowResults();
+            }
+
+            renderQuestion() {
+                this.renderQuestionUIOnly();
+                const q = this.activeQuestions[this.currentIdx];
+                this.startQuestionTimer(parseInt(q.time) || 15);
+            }
+
+            renderQuestionUIOnly() {
+                const q = this.activeQuestions[this.currentIdx];
+                const total = this.activeQuestions.length;
+
+                document.getElementById('quiz-author-name').textContent = q.author;
+                document.getElementById('quiz-theory-tag').textContent = q.framework;
+                document.getElementById('quiz-dim-tag').textContent = q.dimension;
+                document.getElementById('quiz-question-title').textContent = `${this.currentIdx + 1}. ${q.title}`;
+
+                document.getElementById('progress-text').textContent = `${this.currentIdx + 1}/${total}`;
+                const circle = document.getElementById('progress-circle');
+                const offset = 113 - (113 * ((this.currentIdx + 1) / total));
+                circle.style.strokeDashoffset = offset;
+
+                const grid = document.getElementById('quiz-options-grid');
+                grid.innerHTML = '';
+
+                q.options.forEach(opt => {
+                    const isSel = this.answers[this.currentIdx] === opt.score;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `w-full text-left p-4 rounded-2xl border transition-all flex items-center justify-between ${
+                        isSel 
+                            ? 'bg-cyber-cyan/15 border-cyber-cyan text-white shadow-lg shadow-cyber-cyan/20' 
+                            : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-700 hover:bg-slate-900/40'
+                    }`;
+                    btn.onclick = () => {
+                        sfx.click();
+                        this.answers[this.currentIdx] = opt.score;
+                        this.renderQuestionUIOnly(); 
+                    };
+                    btn.innerHTML = `
+                        <span class="text-xs md:text-sm leading-relaxed">${opt.text}</span>
+                        <div class="w-4 h-4 rounded-full border ${isSel ? 'border-cyber-cyan bg-cyber-cyan' : 'border-slate-700'} flex-shrink-0 ml-3"></div>
+                    `;
+                    grid.appendChild(btn);
+                });
+
+                const nextBtn = document.getElementById('ui-btn-next');
+                nextBtn.textContent = (this.currentIdx === total - 1) ? I18N[this.lang].btnFinish : I18N[this.lang].btnNext;
+                
+                lucide.createIcons();
+            }
+
+            nextQuestion() {
+                if (this.answers[this.currentIdx] === null || this.answers[this.currentIdx] === undefined) {
+                    this.answers[this.currentIdx] = 0; 
+                }
+                sfx.click();
+                if (this.currentIdx < this.activeQuestions.length - 1) {
+                    this.currentIdx++;
+                    this.renderQuestion();
+                } else {
+                    sfx.success();
+                    this.finishAndShowResults();
+                }
+            }
+
+            getMBTIProfile(dimScores) {
+                const orig = dimScores['Originality'] || 0;
+                const lateral = dimScores['Lateral Thinking'] || 0;
+                const fluency = dimScores['Fluency'] || 0;
+                const analytical = dimScores['Analytical & Applied'] || 0;
+
+                let archetypeKey;
+                if (orig >= 4 && lateral >= 4) archetypeKey = 'ENTP';
+                else if (analytical >= 4 && orig >= 3) archetypeKey = 'INTJ';
+                else if (fluency >= 4) archetypeKey = 'ENFP';
+                else archetypeKey = 'INTP';
+
+                const pool = (MBTI_VARIANTS[this.lang] || MBTI_VARIANTS.TH)[archetypeKey];
+                return {
+                    tag: pool.tag,
+                    traits: pickRandomItem(pool.traits),
+                    power: pickRandomItem(pool.power),
+                    blind: pickRandomItem(pool.blind)
+                };
+            }
+
+            finishAndShowResults() {
+                clearInterval(this.timerInterval);
+                clearInterval(this.totalTimerInterval);
+
+                let totalScore = 0;
+                const dimScores = { 'Originality': 0, 'Fluency': 0, 'Lateral Thinking': 0, 'Analytical & Applied': 0 };
+                const dimCounts = { 'Originality': 0, 'Fluency': 0, 'Lateral Thinking': 0, 'Analytical & Applied': 0 };
+
+                if (this.activeQuestions.length === 0) this.prepareQuestions();
+
+                this.activeQuestions.forEach((q, i) => {
+                    const s = (this.answers[i] !== null && this.answers[i] !== undefined) ? this.answers[i] : 0;
+                    totalScore += s;
+                    
+                    let rawDim = q.dimension || 'Originality';
+                    if (rawDim.includes('Originality') || rawDim.includes('ริเริ่ม')) rawDim = 'Originality';
+                    else if (rawDim.includes('Fluency') || rawDim.includes('คล่อง')) rawDim = 'Fluency';
+                    else if (rawDim.includes('Lateral') || rawDim.includes('ขนาน') || rawDim.includes('นอกกรอบ')) rawDim = 'Lateral Thinking';
+                    else rawDim = 'Analytical & Applied';
+
+                    dimScores[rawDim] = (dimScores[rawDim] || 0) + s;
+                    dimCounts[rawDim] = (dimCounts[rawDim] || 0) + 1;
+                });
+
+                const maxScore = this.activeQuestions.length * 5;
+                // ผู้ใช้ที่ทำแบบทดสอบไม่ทันเวลา จะไม่มีการสร้าง Feedback สไตล์ความคิด MBTI ให้ ไม่ว่าจะได้คะแนนเท่าใดก็ตาม
+                const mbti = this.hasTimedOut ? null : this.getMBTIProfile(dimScores);
+
+                const usedSecs = Math.max(0, this.totalTimeConfigured - this.totalSecondsRemaining);
+                const mins = Math.floor(usedSecs / 60).toString().padStart(2, '0');
+                const secs = (usedSecs % 60).toString().padStart(2, '0');
+                const formattedTotalTime = `${mins}:${secs}`;
+
+                const users = JSON.parse(localStorage.getItem('aura_users_v2')) || [];
+                const idx = users.findIndex(u => u.username === this.currentUser.username);
+                const resObj = { 
+                    score: totalScore, 
+                    maxScore, 
+                    dimScores, 
+                    mbtiTag: mbti ? mbti.tag : null, 
+                    timedOut: this.hasTimedOut,
+                    totalTime: formattedTotalTime,
+                    timestamp: new Date().toLocaleDateString() 
+                };
+
+                if (idx !== -1) {
+                    users[idx].result = resObj;
+                    localStorage.setItem('aura_users_v2', JSON.stringify(users));
+                }
+                this.currentUser.result = resObj;
+                localStorage.setItem('aura_sess_v2', JSON.stringify(this.currentUser));
+
+                this.navigate('result');
+
+                if (typeof confetti === 'function' && !this.hasTimedOut) {
+                    confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
+                }
+
+                document.getElementById('res-user-display').textContent = this.currentUser.username;
+                document.getElementById('res-score-badge').textContent = `${totalScore} / ${maxScore}`;
+                document.getElementById('res-total-time-display').textContent = formattedTotalTime;
+
+                // แสดง/ซ่อนส่วน Feedback สไตล์ความคิด MBTI ตามสถานะการทำเวลาทัน/ไม่ทัน
+                const mbtiBoxes = document.getElementById('mbti-detail-boxes');
+                const mbtiTimeoutNotice = document.getElementById('mbti-timeout-notice');
+                if (mbti) {
+                    document.getElementById('res-mbti-tag').textContent = mbti.tag;
+                    document.getElementById('res-mbti-traits').textContent = mbti.traits;
+                    document.getElementById('res-mbti-power').textContent = mbti.power;
+                    document.getElementById('res-mbti-blind').textContent = mbti.blind;
+                    if (mbtiBoxes) mbtiBoxes.classList.remove('hidden');
+                    if (mbtiTimeoutNotice) mbtiTimeoutNotice.classList.add('hidden');
+                } else {
+                    document.getElementById('res-mbti-tag').textContent = '-';
+                    if (mbtiBoxes) mbtiBoxes.classList.add('hidden');
+                    if (mbtiTimeoutNotice) mbtiTimeoutNotice.classList.remove('hidden');
+                }
+
+                this.renderChart(dimScores, dimCounts);
+                this.renderHats(dimScores, dimCounts);
+
+                // ไม่แสดงส่วน Feedback / มินิเกมโต้ตอบ สำหรับผู้ใช้ที่ทำเวลาไม่ทัน
+                const sandboxSection = document.getElementById('results-sandbox-section');
+                const timeoutNotice = document.getElementById('results-timeout-notice');
+                if (this.hasTimedOut) {
+                    if (sandboxSection) sandboxSection.classList.add('hidden');
+                    if (timeoutNotice) timeoutNotice.classList.remove('hidden');
+                } else {
+                    if (sandboxSection) sandboxSection.classList.remove('hidden');
+                    if (timeoutNotice) timeoutNotice.classList.add('hidden');
+                    this.renderMiniGames();
+                }
+            }
+
+            renderChart(dimScores, dimCounts) {
+                const ctx = document.getElementById('benchmarkChart').getContext('2d');
+                const labels = this.lang === 'TH' 
+                    ? ['ความคิดริเริ่ม', 'ความคล่องในการคิด', 'คิดนอกกรอบ', 'คิดวิเคราะห์']
+                    : ['Originality', 'Fluency', 'Lateral Thinking', 'Analytical'];
+
+                const dimKeys = ['Originality', 'Fluency', 'Lateral Thinking', 'Analytical & Applied'];
+                const userData = dimKeys.map(k => (dimCounts[k] && dimCounts[k] > 0) ? (dimScores[k] / (dimCounts[k] * 5)) * 100 : 0);
+
+                if (this.chart) this.chart.destroy();
+
+                this.chart = new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                label: this.lang === 'TH' ? 'คะแนนของคุณ (%)' : 'Your Score (%)',
+                                data: userData,
+                                backgroundColor: 'rgba(6, 182, 212, 0.25)',
+                                borderColor: '#06B6D4',
+                                borderWidth: 3,
+                                pointBackgroundColor: '#06B6D4',
+                                pointHoverRadius: 6,
+                                tension: 0.4
+                            },
+                            {
+                                label: this.lang === 'TH' ? 'ค่าเฉลี่ยสถิติ (%)' : 'Global Benchmark (%)',
+                                data: [65, 70, 68, 62],
+                                backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                                borderColor: '#8B5CF6',
+                                borderWidth: 2,
+                                borderDash: [4, 4],
+                                pointBackgroundColor: '#8B5CF6',
+                                tension: 0.4
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        animation: { 
+                            duration: 1500, 
+                            easing: 'easeInOutCubic'
+                        },
+                        scales: {
+                            r: {
+                                angleLines: { color: 'rgba(255,255,255,0.1)' },
+                                grid: { color: 'rgba(255,255,255,0.1)' },
+                                pointLabels: { color: '#CBD5E1', font: { family: 'Kanit', size: 12, weight: 'bold' } },
+                                ticks: { display: false, suggestedMin: 0, suggestedMax: 100 }
+                            }
+                        },
+                        plugins: { legend: { labels: { color: '#CBD5E1', font: { family: 'Kanit', size: 12 } } } }
+                    }
+                });
+            }
+
+            renderHats(dimScores, dimCounts) {
+                const labels = this.lang === 'TH' ? [
+                    'หมวกขาว (ข้อมูล)', 'หมวกแดง (อารมณ์)', 'หมวกดำ (ข้อระวัง)',
+                    'หมวกเหลือง (ด้านดี)', 'หมวกเขียว (สร้างสรรค์)', 'หมวกน้ำเงิน (ควบคุม)'
+                ] : [
+                    'White Hat (Data)', 'Red Hat (Emotion)', 'Black Hat (Caution)',
+                    'Yellow Hat (Optima)', 'Green Hat (Creative)', 'Blue Hat (Control)'
+                ];
+
+                // น้ำหนักของแต่ละหมวกต่อ 4 มิติความคิด [Originality, Fluency, Lateral Thinking, Analytical & Applied]
+                const HAT_WEIGHTS = [
+                    { Originality: 0.10, Fluency: 0.10, 'Lateral Thinking': 0.20, 'Analytical & Applied': 0.60 }, // ขาว: ข้อมูล
+                    { Originality: 0.30, Fluency: 0.50, 'Lateral Thinking': 0.10, 'Analytical & Applied': 0.10 }, // แดง: อารมณ์
+                    { Originality: 0.10, Fluency: 0.10, 'Lateral Thinking': 0.20, 'Analytical & Applied': 0.60 }, // ดำ: ข้อควรระวัง
+                    { Originality: 0.30, Fluency: 0.40, 'Lateral Thinking': 0.20, 'Analytical & Applied': 0.10 }, // เหลือง: ด้านดี
+                    { Originality: 0.45, Fluency: 0.15, 'Lateral Thinking': 0.35, 'Analytical & Applied': 0.05 }, // เขียว: สร้างสรรค์
+                    { Originality: 0.20, Fluency: 0.20, 'Lateral Thinking': 0.10, 'Analytical & Applied': 0.50 }  // น้ำเงิน: ควบคุม
+                ];
+
+                let values;
+                if (this.hasTimedOut || !dimScores) {
+                    // ผู้ใช้ทำแบบทดสอบไม่ทันเวลา -> เปอร์เซ็นต์ทุกหมวกเป็น 0
+                    values = [0, 0, 0, 0, 0, 0];
+                } else {
+                    const dimPercent = {};
+                    ['Originality', 'Fluency', 'Lateral Thinking', 'Analytical & Applied'].forEach(dim => {
+                        const count = (dimCounts && dimCounts[dim]) || 0;
+                        dimPercent[dim] = count > 0 ? ((dimScores[dim] || 0) / (count * 5)) * 100 : 0;
+                    });
+
+                    values = HAT_WEIGHTS.map(w => {
+                        const raw = Object.keys(w).reduce((sum, dim) => sum + (w[dim] * dimPercent[dim]), 0);
+                        return Math.max(0, Math.min(100, Math.round(raw)));
+                    });
+                }
+
+                const hats = labels.map((color, i) => ({ color, val: `${values[i]}%` }));
+
+                const container = document.getElementById('hats-matrix-container');
+                container.innerHTML = '';
+                hats.forEach(h => {
+                    const card = document.createElement('div');
+                    card.className = 'bg-slate-950/80 p-3 rounded-xl border border-slate-800/80 hover:border-cyber-cyan/50 text-center transition-all duration-300 transform hover:-translate-y-1';
+                    card.innerHTML = `
+                        <span class="text-[11px] font-bold text-cyber-cyan block mb-1">${h.color}</span>
+                        <div class="text-sm font-black text-white font-mono">${h.val}</div>
+                    `;
+                    container.appendChild(card);
+                });
+            }
+
+            renderMiniGames() {
+                const group = document.getElementById('sandbox-btn-group');
+                group.innerHTML = '';
+
+                const games = JSON.parse(localStorage.getItem('aura_minigames_v2')) || INITIAL_MINIGAMES;
+
+                games.forEach(g => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-cyber-rose text-xs text-slate-200 font-bold transition-all flex items-center gap-1.5';
+                    btn.innerHTML = `<i data-lucide="gamepad-2" class="w-3.5 h-3.5 text-cyber-rose"></i> ${g.title}`;
+                    btn.onclick = () => {
+                        sfx.click();
+                        this.activeMiniGame = g;
+                        document.getElementById('sandbox-game-box').classList.remove('hidden');
+                        document.getElementById('game-title').textContent = g.title;
+                        document.getElementById('game-hint-text').textContent = g.hint;
+                        document.getElementById('game-hint-box').classList.add('hidden');
+                        document.getElementById('game-desc').textContent = g.desc;
+                        document.getElementById('game-user-input').value = '';
+                        document.getElementById('game-feedback').classList.add('hidden');
+                    };
+                    group.appendChild(btn);
+                });
+                lucide.createIcons();
+            }
+
+            toggleGameHint() {
+                sfx.click();
+                document.getElementById('game-hint-box').classList.toggle('hidden');
+            }
+
+            submitMiniGameAnswer() {
+                const input = document.getElementById('game-user-input').value.trim();
+                const feedback = document.getElementById('game-feedback');
+                if (!input) {
+                    alert(this.lang === 'TH' ? 'กรุณากรอกคำตอบของคุณก่อนครับ' : 'Please enter your answer');
+                    return;
+                }
+
+                sfx.click();
+                feedback.classList.remove('hidden', 'bg-emerald-950/80', 'text-emerald-400', 'border-emerald-800', 'bg-rose-950/80', 'text-rose-400', 'border-rose-800');
+
+                const kws = this.activeMiniGame.keywords || [];
+                const isMatch = kws.some(k => input.toLowerCase().includes(k.toLowerCase()));
+
+                if (isMatch || input.length > 3) {
+                    sfx.success();
+                    feedback.classList.add('bg-emerald-950/80', 'text-emerald-400', 'border', 'border-emerald-800');
+                    feedback.innerHTML = `🎉 <b>${this.lang === 'TH' ? 'ยอดเยี่ยมมาก!' : 'Brilliant Idea!'}</b> ${this.lang === 'TH' ? 'คำตอบของคุณมีความสร้างสรรค์สูง และแสดงถึงทักษะการคิดนอกกรอบอย่างมีประสิทธิภาพ!' : 'Your input demonstrates exceptional original thinking!'}`;
+                } else {
+                    feedback.classList.add('bg-rose-950/80', 'text-rose-400', 'border', 'border-rose-800');
+                    feedback.innerHTML = `💡 <b>${this.lang === 'TH' ? 'ลองคิดเพิ่มเติมอีกนิด!' : 'Try thinking further!'}</b> ${this.lang === 'TH' ? 'ลองนำไอเดียของคุณไปเชื่อมโยงกับคำใบ้ข้างต้น เพื่อเพิ่มมิติความฉลาดมากขึ้น' : 'Try connecting your idea with the hint above!'}`;
+                }
+            }
+
+            switchAdminTab(tab) {
+                sfx.click();
+                ['questions', 'minigames', 'results'].forEach(t => {
+                    const sec = document.getElementById(`adm-section-${t}`);
+                    if (sec) sec.classList.add('hidden');
+                    const tabBtn = document.getElementById(`adm-tab-${t.charAt(0)}`);
+                    if (tabBtn) {
+                        tabBtn.classList.remove('text-cyber-cyan', 'border-b-2', 'border-cyber-cyan');
+                        tabBtn.classList.add('text-slate-400');
+                    }
+                });
+
+                const activeSec = document.getElementById(`adm-section-${tab}`);
+                if (activeSec) activeSec.classList.remove('hidden');
+                
+                const activeBtn = document.getElementById(`adm-tab-${tab.charAt(0)}`);
+                if (activeBtn) {
+                    activeBtn.classList.remove('text-slate-400');
+                    activeBtn.classList.add('text-cyber-cyan', 'border-b-2', 'border-cyber-cyan');
+                }
+
+                if (tab === 'questions') this.renderAdminQuestionsTable();
+                if (tab === 'minigames') this.renderAdminMiniGamesTable();
+                if (tab === 'results') this.renderAdminUserResultsTable();
+            }
+
+            saveQuestion(e) {
+                e.preventDefault();
+                sfx.click();
+                const qId = document.getElementById('adm-q-id').value;
+                const author = document.getElementById('adm-q-author').value.trim();
+                const framework = document.getElementById('adm-q-framework').value.trim();
+                const dimension = document.getElementById('adm-q-dim').value;
+                const time = parseInt(document.getElementById('adm-q-time').value) || 15;
+                const title = document.getElementById('adm-q-title').value.trim();
+
+                const options = [
+                    { text: document.getElementById('adm-opt-1').value.trim(), score: 1 },
+                    { text: document.getElementById('adm-opt-2').value.trim(), score: 2 },
+                    { text: document.getElementById('adm-opt-3').value.trim(), score: 3 },
+                    { text: document.getElementById('adm-opt-4').value.trim(), score: 4 },
+                    { text: document.getElementById('adm-opt-5').value.trim(), score: 5 }
+                ];
+
+                const store = JSON.parse(localStorage.getItem('aura_questions_v2')) || INITIAL_QUESTIONS;
+                const questions = store[this.lang] || store['TH'];
+
+                if (qId) {
+                    const idx = questions.findIndex(q => q.id === qId);
+                    if (idx !== -1) questions[idx] = { id: qId, author, framework, dimension, time, title, options };
+                } else {
+                    const newId = 'q_' + Date.now();
+                    questions.push({ id: newId, author, framework, dimension, time, title, options });
+                }
+
+                store[this.lang] = questions;
+                localStorage.setItem('aura_questions_v2', JSON.stringify(store));
+
+                this.resetAdminForm();
+                this.renderAdminQuestionsTable();
+                alert('บันทึกข้อสอบสำเร็จ!');
+            }
+
+            editQuestion(id) {
+                sfx.click();
+                const store = JSON.parse(localStorage.getItem('aura_questions_v2')) || INITIAL_QUESTIONS;
+                const questions = store[this.lang] || store['TH'];
+                const q = questions.find(x => x.id === id);
+                if (!q) return;
+
+                document.getElementById('adm-q-id').value = q.id;
+                document.getElementById('adm-q-author').value = q.author;
+                document.getElementById('adm-q-framework').value = q.framework;
+                document.getElementById('adm-q-dim').value = q.dimension;
+                document.getElementById('adm-q-time').value = q.time || 15;
+                document.getElementById('adm-q-title').value = q.title;
+
+                q.options.forEach(opt => {
+                    if (document.getElementById(`adm-opt-${opt.score}`)) {
+                        document.getElementById(`adm-opt-${opt.score}`).value = opt.text;
+                    }
+                });
+
+                document.getElementById('admin-form-title').innerHTML = `<i data-lucide="edit" class="w-4 h-4"></i> แก้ไขข้อสอบ (${q.id})`;
+                lucide.createIcons();
+            }
+
+            deleteQuestion(id) {
+                if (!confirm('คุณต้องการลบข้อสอบนี้ใช่หรือไม่?')) return;
+                sfx.click();
+                const store = JSON.parse(localStorage.getItem('aura_questions_v2')) || INITIAL_QUESTIONS;
+                let questions = store[this.lang] || store['TH'];
+                questions = questions.filter(x => x.id !== id);
+
+                store[this.lang] = questions;
+                localStorage.setItem('aura_questions_v2', JSON.stringify(store));
+                this.renderAdminQuestionsTable();
+            }
+
+            resetAdminForm() {
+                document.getElementById('adm-q-id').value = '';
+                document.getElementById('adm-q-author').value = '';
+                document.getElementById('adm-q-framework').value = '';
+                document.getElementById('adm-q-time').value = '15';
+                document.getElementById('adm-q-title').value = '';
+                for (let i = 1; i <= 5; i++) {
+                    document.getElementById(`adm-opt-${i}`).value = '';
+                }
+                document.getElementById('admin-form-title').innerHTML = `<i data-lucide="plus-circle" class="w-4 h-4"></i> เพิ่มข้อสอบใหม่ในระบบ`;
+                lucide.createIcons();
+            }
+
+            renderAdminQuestionsTable() {
+                const store = JSON.parse(localStorage.getItem('aura_questions_v2')) || INITIAL_QUESTIONS;
+                const questions = store[this.lang] || store['TH'];
+                const tbody = document.getElementById('admin-questions-tbody');
+                if (!tbody) return;
+                tbody.innerHTML = '';
+
+                questions.forEach(q => {
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-white/5 border-b border-slate-800/60';
+                    tr.innerHTML = `
+                        <td class="p-3">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg author-badge font-bold text-white text-[11px]">
+                                <i data-lucide="sparkles" class="w-3 h-3 text-cyber-amber"></i> ${q.author}
+                            </span>
+                        </td>
+                        <td class="p-3">
+                            <div class="text-[11px] text-slate-300">${q.framework}</div>
+                            <span class="text-[9px] px-1.5 py-0.5 rounded bg-cyber-cyan/10 text-cyber-cyan font-mono border border-cyber-cyan/20">${q.dimension}</span>
+                        </td>
+                        <td class="p-3 text-slate-200 text-xs">${q.title}</td>
+                        <td class="p-3 text-center text-cyber-amber font-mono font-bold text-xs">${q.time || 15}s</td>
+                        <td class="p-3 text-right space-x-2">
+                            <button type="button" onclick="app.editQuestion('${q.id}')" class="px-2.5 py-1 rounded-lg bg-cyber-violet/20 border border-cyber-violet/40 text-cyber-violet hover:bg-cyber-violet/40 text-[11px]">แก้ไข</button>
+                            <button type="button" onclick="app.deleteQuestion('${q.id}')" class="px-2.5 py-1 rounded-lg bg-cyber-rose/20 border border-cyber-rose/40 text-cyber-rose hover:bg-cyber-rose/40 text-[11px]">ลบ</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+                lucide.createIcons();
+            }
+
+            saveMiniGame(e) {
+                e.preventDefault();
+                sfx.click();
+                const title = document.getElementById('adm-mg-title').value.trim();
+                const hint = document.getElementById('adm-mg-hint').value.trim();
+                const desc = document.getElementById('adm-mg-desc').value.trim();
+                const kwRaw = document.getElementById('adm-mg-keywords').value.trim();
+                const keywords = kwRaw.split(',').map(k => k.trim()).filter(k => k.length > 0);
+
+                const games = JSON.parse(localStorage.getItem('aura_minigames_v2')) || INITIAL_MINIGAMES;
+                games.push({ id: 'mg_' + Date.now(), title, hint, desc, keywords });
+                localStorage.setItem('aura_minigames_v2', JSON.stringify(games));
+
+                document.getElementById('adm-mg-title').value = '';
+                document.getElementById('adm-mg-hint').value = '';
+                document.getElementById('adm-mg-desc').value = '';
+                document.getElementById('adm-mg-keywords').value = '';
+
+                this.renderAdminMiniGamesTable();
+                alert('บันทึกมินิเกมใหม่สำเร็จ!');
+            }
+
+            deleteMiniGame(id) {
+                if (!confirm('คุณต้องการลบมินิเกมนี้ใช่หรือไม่?')) return;
+                sfx.click();
+                let games = JSON.parse(localStorage.getItem('aura_minigames_v2')) || INITIAL_MINIGAMES;
+                games = games.filter(g => g.id !== id);
+                localStorage.setItem('aura_minigames_v2', JSON.stringify(games));
+                this.renderAdminMiniGamesTable();
+            }
+
+            renderAdminMiniGamesTable() {
+                const games = JSON.parse(localStorage.getItem('aura_minigames_v2')) || INITIAL_MINIGAMES;
+                const tbody = document.getElementById('admin-minigames-tbody');
+                if (!tbody) return;
+                tbody.innerHTML = '';
+
+                games.forEach(g => {
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-white/5 border-b border-slate-800/60';
+                    tr.innerHTML = `
+                        <td class="p-3 font-bold text-cyber-rose text-xs">${g.title}</td>
+                        <td class="p-3 text-slate-300 text-xs">${g.desc}</td>
+                        <td class="p-3 text-slate-400 font-mono text-[10px]">${(g.keywords || []).join(', ')}</td>
+                        <td class="p-3 text-right">
+                            <button type="button" onclick="app.deleteMiniGame('${g.id}')" class="px-2.5 py-1 rounded-lg bg-cyber-rose/20 border border-cyber-rose/40 text-cyber-rose hover:bg-cyber-rose/40 text-[11px]">ลบ</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            renderAdminUserResultsTable() {
+                const users = JSON.parse(localStorage.getItem('aura_users_v2')) || [];
+                const tbody = document.getElementById('admin-table-body');
+                if (!tbody) return;
+                tbody.innerHTML = '';
+
+                users.filter(u => u.role !== 'admin').forEach(u => {
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-white/5';
+                    const r = u.result;
+                    tr.innerHTML = `
+                        <td class="p-3 font-semibold text-white">${u.username}</td>
+                        <td class="p-3 text-center text-cyber-cyan font-mono font-bold">${r ? `${r.score}/${r.maxScore}` : '-'}</td>
+                        <td class="p-3 text-center text-cyber-violet font-mono">${r ? (r.mbtiTag || '-') : '-'}</td>
+                        <td class="p-3 text-right text-slate-500 text-[10px]">${r ? r.timestamp : '-'}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+        }
+
+        let app;
+        window.addEventListener('DOMContentLoaded', () => {
+            app = new AppEngine();
+        });
+    </script>
+</body>
+</html>
